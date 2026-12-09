@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简历归档确认 - V7.4</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f7fa; color: #303133; font: 13px/1.6 "Microsoft YaHei", "Segoe UI", Arial, sans-serif; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 18px 18px 30px; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .head h1 { font-size: 17px; margin: 0; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #fdf6ec; color: #e6a23c; }
+  .badge.archived { background: #ecf5ff; color: #409eff; }
+  .badge.imported { background: #f0f9eb; color: #67c23a; }
+  .card { background: #fff; border: 1px solid #ebeef5; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+  .file { font-weight: 600; word-break: break-all; }
+  .muted { color: #909399; font-size: 12px; word-break: break-all; }
+  .row { display: flex; gap: 10px; margin: 8px 0; }
+  .row label { width: 82px; flex: 0 0 82px; color: #606266; font-size: 12px; padding-top: 6px; }
+  .row input, .row select { flex: 1; min-width: 0; border: 1px solid #dcdfe6; border-radius: 5px; padding: 6px 8px; font-size: 13px; background: #fff; }
+  .row input:focus, .row select:focus { outline: none; border-color: #409eff; }
+  .target { background: #f5f7fa; border-radius: 6px; padding: 8px 10px; font-size: 12px; word-break: break-all; color: #1a73e8; margin-top: 6px; }
+  .check { display: flex; align-items: center; gap: 7px; margin: 10px 0; font-size: 13px; }
+  .dup { background: #fdf6ec; border: 1px solid #faecd8; border-radius: 6px; padding: 8px 10px; margin: 8px 0; font-size: 12px; }
+  .dup label { display: block; margin: 3px 0; }
+  .dup b { color: #e6a23c; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  button { border: 1px solid #dcdfe6; background: #fff; color: #606266; border-radius: 5px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: #409eff; color: #409eff; }
+  button.primary { background: #409eff; border-color: #409eff; color: #fff; }
+  button.primary:hover { background: #66b1ff; color: #fff; }
+  button.danger { color: #f56c6c; border-color: #fbc4c4; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .tip { font-size: 12px; color: #909399; margin-top: 8px; min-height: 18px; }
+  .tip.error { color: #f56c6c; }
+  .tip.ok { color: #67c23a; }
+  .result { background: #f0f9eb; border: 1px solid #e1f3d8; color: #529b2e; border-radius: 6px; padding: 10px; font-size: 13px; margin: 10px 0; display: none; }
+  .result.error { background: #fef0f0; border-color: #fde2e2; color: #f56c6c; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>简历归档确认</h1>
+    <span class="badge" id="statusBadge">待确认</span>
+  </div>
+
+  <div class="card">
+    <div class="file" id="fileName">加载中…</div>
+    <div class="muted" id="fileMeta"></div>
+    <div class="muted" id="pageTitle" style="margin-top:4px"></div>
+  </div>
+
+  <div class="result" id="result"></div>
+
+  <div class="card" id="formCard">
+    <div class="row"><label>姓名</label><input type="text" id="fName" placeholder="未识别，可手动补"></div>
+    <div class="row"><label>应聘岗位</label><input type="text" id="fJob" list="jobList" placeholder="可手动填写"></div>
+    <datalist id="jobList"></datalist>
+    <div class="row"><label>手机</label><input type="text" id="fPhone"></div>
+    <div class="row"><label>学历</label><input type="text" id="fEdu"></div>
+
+    <div id="dupBox" class="dup hidden"></div>
+
+    <div class="row" id="ruleRow"><label>归档位置</label><select id="fRule"></select></div>
+    <div class="row" id="nameRow"><label>文件名</label><input type="text" id="fFilename"></div>
+    <div class="target" id="targetPreview">-</div>
+
+    <label class="check" id="importRow"><input type="checkbox" id="fImport" checked> 归档后导入 AI 招聘系统（按现有解析规则）</label>
+    <div class="tip" id="tip"></div>
+
+    <div class="actions" id="actionRow">
+      <button class="primary" id="btnArchiveImport">归档并导入</button>
+      <button id="btnArchiveOnly">仅归档</button>
+      <button class="danger" id="btnIgnore">忽略</button>
+    </div>
+    <div class="actions hidden" id="importRow2">
+      <button class="primary" id="btnDoImport">导入到在途候选人</button>
+      <button class="danger" id="btnIgnore2">忽略</button>
+    </div>
+  </div>
+
+  <div class="card" id="doneCard" style="display:none">
+    <div id="doneText"></div>
+    <div class="actions">
+      <button class="primary" id="btnClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var itemId = parseInt((location.pathname.split("/").pop() || "0"), 10);
+  var item = null;
+  var token = "";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function tip(msg, cls) {
+    var el = $("tip");
+    el.textContent = msg || "";
+    el.className = "tip " + (cls || "");
+  }
+  function getToken() {
+    if (token) return Promise.resolve(token);
+    return fetch("/api/resume/token", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (j) { token = (j.data && j.data.token) || ""; return token; });
+  }
+  function post(path, body) {
+    return getToken().then(function (t) {
+      return fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Resume-Token": t },
+        body: JSON.stringify(body || {})
+      });
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j.success) throw new Error(j.error || ("HTTP " + r.status));
+        return j.data;
+      });
+    });
+  }
+  function get(path) {
+    return fetch(path, { cache: "no-store" }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok || !j.success) throw new Error(j.error || ("HTTP " + r.status));
+        return j.data;
+      });
+    });
+  }
+
+  function badge(status) {
+    var el = $("statusBadge");
+    var map = { pending: "待确认", archived: "已归档", imported: "已导入", ignored: "已忽略", failed: "失败", missing: "文件丢失" };
+    el.textContent = map[status] || status;
+    el.className = "badge " + status;
+  }
+
+  function fillJobs(jobs) {
+    var dl = $("jobList");
+    var h = "";
+    for (var i = 0; i < (jobs || []).length; i++) {
+      h += '<option value="' + esc(jobs[i].title) + '"></option>';
+    }
+    dl.innerHTML = h;
+  }
+
+  function fillRules(rules, selected) {
+    var sel = $("fRule");
+    var h = "";
+    for (var i = 0; i < (rules || []).length; i++) {
+      var r = rules[i];
+      if (String(r.enabled) === "0") continue;
+      h += '<option value="' + r.id + '"' + (String(r.id) === String(selected) ? " selected" : "") + ">" +
+        esc(r.name) + " · " + esc(r.folder) + "</option>";
+    }
+    sel.innerHTML = h || '<option value="">（请到系统设置新增归档规则）</option>';
+  }
+
+  function currentRule() {
+    var id = $("fRule").value;
+    var rules = item.rules || [];
+    for (var i = 0; i < rules.length; i++) if (String(rules[i].id) === String(id)) return rules[i];
+    return null;
+  }
+
+  function preview() {
+    var r = currentRule();
+    if (!r) { $("targetPreview").textContent = "尚未配置归档位置"; return; }
+    var values = item.values || {};
+    values["姓名"] = $("fName").value || "未识别";
+    values["应聘岗位"] = $("fJob").value || values["应聘岗位"] || "";
+    post("/api/resume/preview", {
+      pattern: r.pattern, subfolder_pattern: r.subfolder_pattern || "", values: values, ext: item.ext || "pdf"
+    }).then(function (d) {
+      if (!$("fFilename").value) $("fFilename").value = d.filename;
+      $("targetPreview").textContent = r.folder + (d.folder ? "\\" + d.folder : "") + "\\" + $("fFilename").value;
+    })["catch"](function (e) { $("targetPreview").textContent = e.message; });
+  }
+
+  function showDuplicates(dups) {
+    var box = $("dupBox");
+    if (!dups || !dups.length) { box.className = "dup hidden"; box.innerHTML = ""; return; }
+    var h = '<b>发现可能已存在的候选人：</b>';
+    for (var i = 0; i < dups.length; i++) {
+      var d = dups[i];
+      h += '<div style="margin:4px 0">· ' + esc(d.name) + "（" + esc(d.phone || d.email || "") +
+        (d.job_title ? " · " + esc(d.job_title) : "") + " · " + esc(d.archived_text || "") + "）</div>";
+    }
+    h += '<label><input type="radio" name="dup" value="update" checked> 更新已有候选人（只补空字段）</label>' +
+      '<label><input type="radio" name="dup" value="new"> 仍然新建（允许一人多投/多份简历）</label>' +
+      '<label><input type="radio" name="dup" value="skip"> 仅归档，不导入</label>';
+    box.innerHTML = h;
+    box.className = "dup";
+  }
+
+  function dupDecision() {
+    var els = document.getElementsByName("dup");
+    for (var i = 0; i < els.length; i++) if (els[i].checked) return els[i].value;
+    return "update";
+  }
+
+  function selectedCandidateId() {
+    var d = (item.duplicates || [])[0];
+    return d ? d.id : null;
+  }
+
+  function render() {
+    badge(item.status);
+    $("fileName").textContent = item.original_name || item.stored_name || "(无文件名)";
+    $("fileMeta").textContent = (item.source || "") + " · " + (item.size_text || "") +
+      " · " + (item.created_at || "") + (item.file_exists ? "" : " · 原文件已移动");
+    $("pageTitle").textContent = item.page_title || item.source_url || "";
+    fillJobs(item.jobs || []);
+    var p = item.parsed || {};
+    $("fName").value = p.name || "";
+    $("fJob").value = p.intended_job || "";
+    $("fPhone").value = p.phone || "";
+    $("fEdu").value = p.education || "";
+    var rule = item.rule || {};
+    fillRules(item.rules || [], rule.id || "");
+    $("fFilename").value = item.suggested_name || "";
+    showDuplicates(item.duplicates || []);
+    preview();
+
+    if (item.status === "imported") {
+      $("formCard").style.display = "none";
+      $("doneCard").style.display = "block";
+      $("doneText").innerHTML = "这份简历已导入候选人：" +
+        "<b>" + esc(item.candidate_name || ("#" + item.candidate_id)) + "</b>";
+    } else if (item.status === "archived") {
+      $("ruleRow").className = "row hidden";
+      $("nameRow").className = "row hidden";
+      $("importRow").className = "check hidden";
+      $("actionRow").className = "actions hidden";
+      $("importRow2").className = "actions";
+      $("targetPreview").textContent = item.stored_path || "";
+      if (!item.duplicates || !item.duplicates.length) $("dupBox").className = "dup hidden";
+    } else if (item.status === "ignored") {
+      $("formCard").style.display = "none";
+      $("doneCard").style.display = "block";
+      $("doneText").textContent = "这条记录已忽略。";
+    }
+  }
+
+  function close() {
+    if (window.opener && window.opener.ResumeUI) {
+      try { window.opener.ResumeUI.load(); } catch (e) {}
+    }
+    window.close();
+  }
+
+  function done(msg, err) {
+    var el = $("result");
+    el.style.display = "block";
+    el.className = "result" + (err ? " error" : "");
+    el.textContent = msg;
+    if (!err) {
+      $("actionRow").className = "actions hidden";
+      $("importRow2").className = "actions hidden";
+      $("btnClose").textContent = "关闭";
+      setTimeout(close, 1600);
+    }
+  }
+
+  function archiveBody(doImport) {
+    var body = {
+      rule_id: parseInt($("fRule").value || "0", 10) || null,
+      filename: $("fFilename").value.replace(/^\s+|\s+$/g, ""),
+      import: doImport ? 1 : 0,
+      fields: {
+        name: $("fName").value.replace(/^\s+|\s+$/g, ""),
+        intended_job: $("fJob").value.replace(/^\s+|\s+$/g, ""),
+        phone: $("fPhone").value.replace(/^\s+|\s+$/g, ""),
+        education: $("fEdu").value.replace(/^\s+|\s+$/g, "")
+      }
+    };
+    if (item.duplicates && item.duplicates.length) {
+      body.duplicate = dupDecision();
+      if (body.duplicate === "update") body.candidate_id = selectedCandidateId();
+    }
+    return body;
+  }
+
+  function archive(doImport) {
+    if (!$("fName").value.replace(/^\s+|\s+$/g, "")) {
+      tip("请先填写姓名（未识别时可以手动补）", "error");
+      $("fName").focus();
+      return;
+    }
+    if (!$("fRule").value && item.status !== "archived") {
+      tip("请先选择归档位置；没有规则请到「系统设置 → 简历归档与命名」新增", "error");
+      return;
+    }
+    var btn = doImport ? $("btnArchiveImport") : $("btnArchiveOnly");
+    btn.disabled = true;
+    tip(doImport ? "正在归档并导入…" : "正在归档…", "");
+    post("/api/resume/items/" + itemId + "/archive", archiveBody(doImport)).then(function (d) {
+      btn.disabled = false;
+      var meta = d["import"] || {};
+      if (meta.needs_decision) {
+        item.status = "archived";
+        item.duplicates = meta.duplicates || [];
+        showDuplicates(item.duplicates);
+        toImportMode("文件已归档，但发现重复候选人。请选择处理方式后点「导入到在途候选人」。");
+        return;
+      }
+      if (meta.needs_name) {
+        item.status = "archived";
+        toImportMode(meta.message || "未识别姓名，请补充后点「导入到在途候选人」。");
+        return;
+      }
+      var msg = "已归档：" + (d.item.stored_name || "");
+      if (d.item.candidate_id) msg += "；已导入候选人 #" + d.item.candidate_id;
+      done(msg, false);
+    })["catch"](function (e) {
+      btn.disabled = false;
+      tip(e.message, "error");
+    });
+  }
+
+  function toImportMode(msg) {
+    badge("archived");
+    $("ruleRow").className = "row hidden";
+    $("nameRow").className = "row hidden";
+    $("importRow").className = "check hidden";
+    $("actionRow").className = "actions hidden";
+    $("importRow2").className = "actions";
+    $("targetPreview").textContent = item.stored_path || $("targetPreview").textContent;
+    tip(msg || "文件已归档，可继续导入。", "");
+  }
+
+  function doImportOnly() {
+    var body = {
+      duplicate: item.duplicates && item.duplicates.length ? dupDecision() : "new",
+      fields: {
+        name: $("fName").value.replace(/^\s+|\s+$/g, ""),
+        intended_job: $("fJob").value.replace(/^\s+|\s+$/g, ""),
+        phone: $("fPhone").value.replace(/^\s+|\s+$/g, ""),
+        education: $("fEdu").value.replace(/^\s+|\s+$/g, "")
+      }
+    };
+    if (body.duplicate === "update") body.candidate_id = selectedCandidateId();
+    $("btnDoImport").disabled = true;
+    tip("正在导入…", "");
+    post("/api/resume/items/" + itemId + "/import", body).then(function (d) {
+      $("btnDoImport").disabled = false;
+      if (d.meta && d.meta.needs_decision) {
+        showDuplicates(d.meta.duplicates || []);
+        tip("发现重复候选人，请选择后重试。", "error");
+        return;
+      }
+      if (d.meta && d.meta.needs_name) {
+        tip(d.meta.message || "未识别姓名，请补充", "error");
+        return;
+      }
+      done("已导入候选人 #" + (d.candidate_id || ""), false);
+    })["catch"](function (e) {
+      $("btnDoImport").disabled = false;
+      tip(e.message, "error");
+    });
+  }
+
+  function ignore() {
+    if (!confirm("忽略这条简历？")) return;
+    post("/api/resume/items/" + itemId + "/ignore", {}).then(function () {
+      done("已忽略", false);
+    })["catch"](function (e) { tip(e.message, "error"); });
+  }
+
+  function bind() {
+    $("fRule").addEventListener("change", function () {
+      var r = currentRule();
+      if (r) {
+        item.rule = r;
+        var p = item.parsed || {};
+        post("/api/resume/preview", { pattern: r.pattern, subfolder_pattern: r.subfolder_pattern || "", values: item.values || {}, ext: item.ext || "pdf" })
+          .then(function (d) { $("fFilename").value = d.filename; preview(); })["catch"](function () {});
+      }
+    });
+    $("fFilename").addEventListener("change", preview);
+    $("fName").addEventListener("change", function () {
+      if (!item.parsed || !item.parsed.name) preview();
+    });
+    $("btnArchiveImport").addEventListener("click", function () { archive(true); });
+    $("btnArchiveOnly").addEventListener("click", function () { archive(false); });
+    $("btnIgnore").addEventListener("click", ignore);
+    $("btnIgnore2").addEventListener("click", ignore);
+    $("btnDoImport").addEventListener("click", doImportOnly);
+    $("btnClose").addEventListener("click", close);
+  }
+
+  get("/api/resume/items/" + itemId).then(function (d) {
+    item = d;
+    bind();
+    render();
+  })["catch"](function (e) {
+    $("fileName").textContent = "加载失败";
+    $("fileMeta").textContent = e.message;
+    $("formCard").style.display = "none";
+  });
+})();
+</script>
+</body>
+</html>

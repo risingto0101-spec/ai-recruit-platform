@@ -1,0 +1,19 @@
+AI 招聘平台 V7.3 · Windows 7 SP1 兼容性静态审计
+==============================================================
+被审文件：C:/Users/liyuc/OneDrive/Desktop/AI招聘平台本地部署版/V7.3/AI招聘平台V7.3_完整交付包/01_AI招聘平台V7.3/AI-Recruit-V7.3.exe
+文件大小：13.89 MB
+PE 机器码：x64
+导入 DLL 数：2
+
+[1] 高危 DLL 静态导入：无
+[2] kernel32 Win8+ API 静态导入：无
+[3] 内嵌 Python 运行时：python3.dll、python38.dll
+    ucrtbase.dll                   存在
+    vcruntime140.dll               存在
+    base_library.zip               存在
+    static/ai_assistant.js         存在
+    static/ai_assistant.css        存在
+
+结论：静态审计通过 —— 无 api-ms-win-core-path-l1-1-0.dll、
+      无 Win8+ kernel32 API、内嵌 Python 3.8 运行时。
+      注意：静态审计不替代目标机实机试运行。

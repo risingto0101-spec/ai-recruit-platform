@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 招聘平台 V7.4</title>
+<link rel="stylesheet" href="/static/style.css?v=7.4.0">
+<link rel="stylesheet" href="/static/ai_assistant.css?v=7.4.0">
+<link rel="stylesheet" href="/static/boss_v732.css?v=7.4.0">
+<link rel="stylesheet" href="/static/resume.css?v=7.4.0">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<nav class="topnav">
+  <div class="nav-brand">AI 招聘平台 <span style="font-size:11px;color:#909399;font-weight:400">V7.4</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-page="overview">招聘总览</button>
+    <button class="nav-tab" data-page="jobs">岗位管理</button>
+    <button class="nav-tab" data-page="boss">BOSS 推荐牛人</button>
+    <button class="nav-tab" data-page="boss732">BOSS 工作台</button>
+    <button class="nav-tab" data-page="ai">AI 助手</button>
+    <button class="nav-tab" data-page="candidates">在途候选人</button>
+    <button class="nav-tab" data-page="resume">简历收件箱<span class="nav-badge" id="resumeNavBadge" style="display:none">0</span></button>
+    <button class="nav-tab" data-page="offers">录用办理</button>
+    <button class="nav-tab" data-page="settings">系统设置</button>
+  </div>
+  <div class="nav-status" id="aiStatus">AI: 检测中...</div>
+</nav>
+
+<!-- ========== 招聘总览 ========== -->
+<div class="page active" id="page-overview">
+  <div class="section-title">
+    数据看板
+    <select id="ovPeriod" class="inline-select" title="统计周期">
+      <option value="all">全部时间</option>
+      <option value="week">本周</option>
+      <option value="month">本月</option>
+      <option value="lastmonth">上月</option>
+      <option value="7d">近 7 天</option>
+      <option value="30d">近 30 天</option>
+    </select>
+    <span class="section-tip" id="ovPeriodTip"></span>
+  </div>
+  <div class="stat-cards" id="statCards"></div>
+  <div class="stat-hint">提示：点击任一数字卡片，可直接跳转到在途候选人查看该状态明细</div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <span>AI 今日建议</span>
+      <button class="btn btn-primary btn-sm" id="btnGenAdvice">生成建议</button>
+    </div>
+    <div class="panel-body" id="aiAdvice">点击「生成建议」获取 AI 招聘分析（需配置 API Key）</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <span>面试日程（<span id="ivMonthLabel">本月</span>）</span>
+      <span>
+        <button class="btn btn-sm" id="btnIvPrev">◀ 上月</button>
+        <button class="btn btn-sm" id="btnIvThisMonth">回到本月</button>
+        <button class="btn btn-sm" id="btnIvNext">下月 ▶</button>
+      </span>
+    </div>
+    <div class="panel-body schedule-panel">
+      <div class="schedule-cal" id="ivCalendar"></div>
+      <div class="schedule-list">
+        <div class="schedule-list-title" id="ivListTitle">请点击日历中的日期查看当日面试</div>
+        <div class="schedule-list-body" id="ivListBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><span>岗位漏斗</span><span class="section-tip">按「招聘批次」逐条统计 · 含已归档人员与历史批次</span></div>
+    <div class="panel-body">
+      <table class="table" id="funnelTable">
+        <thead><tr>
+          <th>岗位编号</th><th>招聘批次</th><th>岗位</th><th>状态</th>
+          <th>候选人</th><th>待联系</th><th>面试</th><th>待录用/录用</th><th>已录用</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="grid-hint">V7.2 口径：每个岗位编号 = 一次独立招聘批次，同名岗位不同批次分开统计；已录用的归档人员仍计入对应批次。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 岗位管理 ========== -->
+<div class="page" id="page-jobs">
+  <div class="arch-seg" id="jobSeg">
+    <button class="arch-seg-btn active" id="jobSegNormal">岗位管理</button>
+    <button class="arch-seg-btn" id="jobSegArchived">已归档岗位</button>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnAddJob">+ 新增岗位</button>
+    <button class="btn" id="btnParseJobText">粘贴文字 AI 解析</button>
+    <span class="toolbar-sep"></span>
+    <button class="btn btn-success" id="btnExportJobs">导出 Excel</button>
+    <button class="btn" id="btnImportJobs">导入 Excel</button>
+    <input type="file" id="jobImportFile" accept=".xlsx,.xls" style="display:none">
+    <button class="btn" id="btnRefreshJobs">刷新</button>
+  </div>
+  <div class="grid-hint" id="jobHint">V7.2：每次招聘的岗位都有唯一编号，同一岗位不同批次可分别建档、分别统计；已归档岗位仍可在漏斗中查看历史招聘情况（不参与 AI 匹配）。</div>
+  <div class="table-wrap">
+    <table class="table" id="jobsTable">
+      <thead><tr>
+        <th>岗位编号</th><th>招聘批次</th><th>岗位名称</th><th>部门</th><th>薪资预算</th><th>学历</th><th>经验</th>
+        <th>城市</th><th>人数</th><th>负责人</th><th>AI人才画像</th><th>状态</th><th>操作</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ========== BOSS 推荐牛人工作台（Lite / Standard） ========== -->
+<div class="page" id="page-boss">
+  <div class="section-title">
+    BOSS 推荐牛人
+    <span class="section-tip">Lite 只读；Standard 受控看简历；都不会自动发送消息</span>
+  </div>
+  <div class="toolbar">
+    <label class="frozen-label">任务</label>
+    <select id="bossTaskSelect" class="inline-select" style="min-width:240px"></select>
+    <span id="bossModeBadge" class="tag tag-blue">Lite</span>
+    <button class="btn btn-primary" id="btnBossNewTask">+ 新建任务</button>
+    <button class="btn" id="btnBossEditTask">编辑任务</button>
+    <span class="toolbar-sep"></span>
+    <button class="btn" id="btnBossOpenBoss">打开 BOSS 推荐页</button>
+    <button class="btn btn-success" id="btnBossDemo">导入演示数据</button>
+    <button class="btn" id="btnBossReport">生成报告</button>
+    <button class="btn" id="btnBossRefresh">刷新</button>
+  </div>
+
+  <div id="bossEmpty" class="panel boss-empty">
+    <div class="boss-empty-title">还没有 BOSS 招聘任务</div>
+    <div>先点「新建任务」选择岗位和模式；再用 Edge 插件扫描推荐牛人页，或在任务里点「导入演示数据」先看效果。</div>
+    <div style="margin-top:12px"><button class="btn btn-primary" id="btnBossEmptyNew">+ 新建任务</button></div>
+  </div>
+
+  <div id="bossMain" style="display:none">
+    <div class="stat-cards" id="bossStats"></div>
+    <div class="boss-grid">
+      <div class="panel">
+        <div class="panel-header"><span>任务配置</span><button class="btn btn-sm" id="btnBossConfig">修改</button></div>
+        <div class="panel-body" id="bossTaskInfo"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span>操作顺序</span></div>
+        <div class="panel-body" id="bossPluginInfo"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span>候选人队列 <span class="section-tip" id="bossQueueCount"></span></span>
+        <span class="boss-queue-filter">
+          <select id="bossFilterDecision">
+            <option value="">全部结论</option>
+            <option value="greet">推荐</option>
+            <option value="review">待确认</option>
+            <option value="skip">不推荐</option>
+          </select>
+          <select id="bossFilterStatus">
+            <option value="">全部状态</option>
+            <option value="pending_reply">待回复</option>
+            <option value="contacted">已沟通</option>
+            <option value="scored">已评分</option>
+            <option value="approved">已通过</option>
+            <option value="imported">已导入</option>
+          </select>
+          <input type="text" id="bossSearch" placeholder="搜索姓名/技能">
+        </span>
+      </div>
+      <div class="table-wrap">
+        <table class="table boss-table" id="bossTable">
+          <thead><tr>
+            <th>姓名</th><th>基础信息</th><th>匹配分</th><th>结论</th>
+            <th>状态</th><th>理由</th><th>话术</th><th>操作</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-footer" id="bossTableFooter"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span>本次运行</span></div>
+      <div class="panel-body"><pre id="bossReport" class="boss-report">暂无报告</pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 在途候选人 ========== -->
+<!-- ========== V7.3：AI 招聘助手 / BOSS 沟通自动化控制台 ========== -->
+<div class="page" id="page-ai">
+  <div class="ai-hero ai-rise">
+    <div class="ai-hero-main">
+      <div class="ai-eyebrow">V7.4 &nbsp;/&nbsp; AI 招聘助手</div>
+      <h1>BOSS 沟通自动化控制台</h1>
+      <p>知识库驱动的话术 · 按岗位隔离的筛选评分 · 可审计的运行日志</p>
+    </div>
+    <div class="ai-hero-stats">
+      <div class="ai-hero-stat"><b id="aiTodayCount">0</b><span>今日沟通</span></div>
+      <div class="ai-hero-stat"><b id="aiKbCount">0</b><span>知识库文档</span></div>
+      <div class="ai-hero-stat"><b id="aiContactCount">0</b><span>联系方式</span></div>
+    </div>
+  </div>
+
+  <div class="ai-layout">
+    <div class="ai-col-main">
+
+      <!-- ① 云端模型服务 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">01</span><h2>AI 云端模型服务</h2>
+          <span class="ai-pill" id="aiModelState">检测中</span></header>
+        <div class="ai-card-body">
+          <div class="ai-grid ai-grid-4">
+            <label class="ai-field"><span>模型名称</span><input id="aiModelName" readonly></label>
+            <label class="ai-field"><span>输出上限</span><input id="aiModelTokens" readonly></label>
+            <label class="ai-field ai-span2"><span>接口地址</span><input id="aiModelBase" readonly></label>
+          </div>
+          <p class="ai-hint">在「系统设置」填写 DeepSeek Key 后启用智能话术；未配置时自动使用本地规则话术，全部功能仍可用。
+            本平台不内置任何第三方卡密 / 云端授权。</p>
+        </div>
+      </section>
+
+      <!-- ② 招聘要求 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">02</span><h2>招聘要求</h2>
+          <div class="ai-head-actions">
+            <select id="aiJobSelect" class="ai-select" aria-label="选择岗位"></select>
+            <button class="btn btn-sm" id="aiBtnDeleteConfig" type="button">删除该岗位配置</button>
+          </div>
+        </header>
+        <div class="ai-card-body">
+          <div class="ai-grid ai-grid-4">
+            <label class="ai-field"><span>最低薪资 (K)</span><input id="aiSalaryMin" type="number" min="0" placeholder="3"></label>
+            <label class="ai-field"><span>最高薪资 (K)</span><input id="aiSalaryMax" type="number" min="0" placeholder="10"></label>
+            <label class="ai-field"><span>最低学历</span><select id="aiEducation" class="ai-select">
+              <option>不限</option><option>初中</option><option>中专</option><option>高中</option>
+              <option>大专</option><option>本科及以上</option><option>硕士</option><option>博士</option>
+            </select></label>
+            <label class="ai-field"><span>性别 <em>仅记录，不参与评分</em></span><select id="aiGender" class="ai-select">
+              <option>不限</option><option>男</option><option>女</option>
+            </select></label>
+            <label class="ai-field"><span>最低经验 (年)</span><input id="aiExpMin" type="number" min="0" placeholder="1"></label>
+            <label class="ai-field"><span>最高经验 (年)</span><input id="aiExpMax" type="number" min="0" placeholder="5"></label>
+            <label class="ai-field"><span>最小年龄</span><input id="aiAgeMin" type="number" min="0" placeholder="20"></label>
+            <label class="ai-field"><span>最大年龄</span><input id="aiAgeMax" type="number" min="0" placeholder="35"></label>
+            <label class="ai-field"><span>活跃度要求</span><select id="aiActivity" class="ai-select">
+              <option>不限</option><option>刚刚活跃</option><option>今日活跃</option>
+              <option>3日内活跃</option><option>本周活跃</option>
+            </select></label>
+            <label class="ai-field ai-span3"><span>核心技能要求 <em>逗号分隔</em></span>
+              <input id="aiSkills" placeholder="例：档案管理,公文写作,数据录入"></label>
+          </div>
+          <label class="ai-field ai-block"><span>补充要求（AI 综合判断参考）</span>
+            <textarea id="aiNotes" rows="2" placeholder="例：熟悉档案管理、资料归档、数据录入统计等行政基础工作"></textarea></label>
+          <div class="ai-card-foot"><button class="btn btn-primary" id="aiBtnSaveReq" type="button">保存招聘要求</button>
+            <button class="btn" id="aiBtnResetReq" type="button">重置为默认</button></div>
+        </div>
+      </section>
+
+      <!-- ③ AI 智能评分 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">03</span><h2>AI 智能评分</h2></header>
+        <div class="ai-card-body">
+          <label class="ai-check"><input type="checkbox" id="aiScoreEnabled"><span>启用 AI 智能匹配评分（未达标候选人不打招呼）</span></label>
+          <div class="ai-grid ai-grid-3">
+            <label class="ai-field"><span>匹配阈值 (0-100)</span><input id="aiThreshold" type="number" min="0" max="100" value="60"></label>
+            <label class="ai-field"><span>打招呼语</span><select id="aiGreetingMode" class="ai-select">
+              <option value="default">默认（系统推荐）</option><option value="custom">自定义</option>
+            </select></label>
+            <label class="ai-field"><span>评分后追加文本</span><input id="aiAppendText" placeholder="可留空"></label>
+          </div>
+          <label class="ai-field ai-block"><span>自定义打招呼语（选择「自定义」时生效，支持 {姓名} {岗位}）</span>
+            <textarea id="aiGreetingCustom" rows="2" placeholder="你好，看过了你的简历，希望和你交流一下"></textarea></label>
+          <div class="ai-card-foot"><button class="btn btn-primary" id="aiBtnSaveScore" type="button">保存评分设置</button></div>
+        </div>
+      </section>
+
+      <!-- ④ AI 自动回复 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">04</span><h2>AI 自动回复（候选人消息）</h2></header>
+        <div class="ai-card-body">
+          <label class="ai-check"><input type="checkbox" id="aiReplyEnabled"><span>启动自动回复（由 Edge 插件读取本配置）</span></label>
+          <label class="ai-check ai-check-danger"><input type="checkbox" id="aiAutoSend"><span>允许插件自动发送消息 <em>默认关闭；开启前请确认符合平台使用规范</em></span></label>
+          <div class="ai-warnbar">未开启自动发送时，生成的话术只会预填到 BOSS 输入框，由 HR 手动确认后发出。</div>
+          <label class="ai-check"><input type="checkbox" id="aiFollowupEnabled"><span>未回复时主动追问</span></label>
+          <div class="ai-grid ai-grid-3">
+            <label class="ai-field"><span>间隔（小时）</span><input id="aiFollowupHours" type="number" min="1" value="2"></label>
+            <label class="ai-field ai-span2"><span>自定义追问话术（留空使用默认）</span>
+              <input id="aiFollowupText" placeholder="您好，之前聊过咱们的岗位，您考虑得怎么样了？"></label>
+          </div>
+          <div class="ai-card-foot"><button class="btn btn-primary" id="aiBtnSaveReply" type="button">保存自动回复设置</button></div>
+        </div>
+      </section>
+
+      <!-- ⑤ 知识库 & 指令 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">05</span><h2>知识库 &amp; 指令</h2>
+          <span class="ai-pill ai-pill-soft" id="aiKbChunkCount">0 块</span></header>
+        <div class="ai-card-body">
+          <div class="ai-grid ai-grid-3">
+            <label class="ai-field"><span>上传到岗位</span><select id="aiKbJobSelect" class="ai-select"></select></label>
+            <label class="ai-field ai-span2"><span>知识库文档（txt / md / csv / pdf / docx，单个 ≤ 2MB）</span>
+              <input type="file" id="aiKbFile" accept=".txt,.md,.csv,.log,.pdf,.docx,.docm"></label>
+          </div>
+          <div id="aiKbDrop" class="ai-drop">把文件拖到这里，或点上方「选择文件」后按「上传并切分」</div>
+          <div class="ai-card-foot"><button class="btn btn-primary" id="aiBtnUpload" type="button">上传并切分</button>
+            <span class="ai-inline-msg" id="aiKbUploadMsg"></span></div>
+          <div class="ai-doclist" id="aiKbDocs"></div>
+
+          <div class="ai-split"></div>
+          <label class="ai-field ai-block"><span>补充指令（正常回复时附加，优先级最高）</span>
+            <textarea id="aiExtraRules" rows="7" placeholder="点右侧按钮一键填入视频演示的推荐版 11 条规则"></textarea></label>
+          <div class="ai-card-foot"><button class="btn" id="aiBtnRecommended" type="button">一键填入推荐版 11 条</button>
+            <button class="btn" id="aiBtnClearRules" type="button">清空</button></div>
+          <label class="ai-field ai-block"><span>未命中指令（知识库没查到资料时使用）</span>
+            <textarea id="aiMissRules" rows="2">可以发一份简历，让我们领导看一下，合适会联系您。</textarea></label>
+          <div class="ai-card-foot"><button class="btn btn-primary" id="aiBtnSaveInstructions" type="button">保存指令</button></div>
+
+          <div class="ai-split"></div>
+          <div class="ai-grid ai-grid-3">
+            <label class="ai-field ai-span2"><span>检索测试（预览哪几块资料会被命中）</span><input id="aiKbQuery" placeholder="例：薪资多少？"></label>
+            <label class="ai-field"><span>&nbsp;</span><button class="btn" id="aiBtnKbPreview" type="button">测试检索</button></label>
+          </div>
+          <div class="ai-preview" id="aiKbPreview"></div>
+        </div>
+      </section>
+
+      <!-- ⑥ 交换与停回复 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">06</span><h2>交换与停回复</h2></header>
+        <div class="ai-card-body">
+          <label class="ai-check"><input type="checkbox" id="aiExchangeEnabled"><span>交换总开关（不开启则不会主动索取）</span></label>
+          <div class="ai-checkrow">
+            <label class="ai-check"><input type="checkbox" id="aiWantWechat"><span>微信</span></label>
+            <label class="ai-check"><input type="checkbox" id="aiWantPhone"><span>电话</span></label>
+            <label class="ai-check"><input type="checkbox" id="aiWantResume"><span>简历</span></label>
+          </div>
+          <div class="ai-grid ai-grid-2">
+            <label class="ai-field"><span>交换门槛</span><select id="aiExchangeThreshold" class="ai-select">
+              <option value="asked">只要问过信息就发起</option>
+              <option value="after_reply">候选人回复后发起</option>
+              <option value="manual">仅人工发起</option>
+            </select></label>
+            <label class="ai-field"><span>收到联系方式后</span><select id="aiStopOnReceive" class="ai-select">
+              <option value="1">立即停止自动回复</option><option value="0">继续自动回复</option>
+            </select></label>
+          </div>
+          <div class="ai-checkrow">
+            <label class="ai-check"><input type="checkbox" id="aiStopWechat" checked><span>微信触发停回复</span></label>
+            <label class="ai-check"><input type="checkbox" id="aiStopPhone" checked><span>电话触发停回复</span></label>
+            <label class="ai-check"><input type="checkbox" id="aiStopResume"><span>简历触发停回复</span></label>
+          </div>
+          <div class="ai-card-foot"><button class="btn btn-primary" id="aiBtnSaveExchange" type="button">保存交换设置</button></div>
+        </div>
+      </section>
+
+      <!-- ⑦ AI 面试邀约 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">07</span><h2>AI 面试邀约</h2></header>
+        <div class="ai-card-body">
+          <label class="ai-check"><input type="checkbox" id="aiInterviewEnabled"><span>自动发送 BOSS 直聘正式面试邀约（由插件执行，本平台只记录日志）</span></label>
+          <p class="ai-hint">邀约动作同样受「允许插件自动发送」总开关约束；未开启时只生成邀约建议。</p>
+          <div class="ai-card-foot"><button class="btn btn-primary" id="aiBtnSaveInterview" type="button">保存邀约设置</button></div>
+        </div>
+      </section>
+
+      <!-- ⑧ 联系方式 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">08</span><h2>候选人发来的联系方式</h2>
+          <div class="ai-head-actions">
+            <select id="aiContactFilter" class="ai-select"><option>全部</option><option value="phone">电话</option>
+              <option value="wechat">微信</option><option value="email">邮箱</option><option value="resume">简历</option></select>
+            <button class="btn btn-sm" id="aiBtnRefreshContacts" type="button">刷新</button>
+            <button class="btn btn-sm btn-primary" id="aiBtnExportCsv" type="button">导出 CSV</button>
+          </div>
+        </header>
+        <div class="ai-card-body ai-nopad">
+          <table class="table ai-table"><thead><tr><th>姓名</th><th>岗位</th><th>类型</th><th>内容</th><th>采集时间</th></tr></thead>
+            <tbody id="aiContactTable"><tr><td colspan="5" class="ai-empty">暂无记录</td></tr></tbody></table>
+        </div>
+      </section>
+
+      <!-- ⑨ 运行日志 -->
+      <section class="ai-card ai-rise">
+        <header class="ai-card-head"><span class="ai-num">09</span><h2>实时运行日志</h2>
+          <span class="ai-pill ai-pill-soft" id="aiLogState">等待运行</span></header>
+        <div class="ai-card-body ai-nopad">
+          <div class="ai-terminal" id="aiLogConsole" role="log" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右侧固定运行控制 -->
+    <aside class="ai-col-side">
+      <div class="ai-sticky">
+        <div class="ai-runpanel">
+          <div class="ai-runpanel-head">运行控制</div>
+          <div class="ai-run-state" id="aiRunState">已停止</div>
+          <button class="ai-runbtn ai-runbtn-go" id="aiBtnRun" type="button">▶ 开始运行</button>
+          <button class="ai-runbtn ai-runbtn-stop" id="aiBtnStop" type="button">■ 停止</button>
+          <button class="ai-runbtn ai-runbtn-plain" id="aiBtnSaveAll" type="button">保存全部配置</button>
+          <div class="ai-run-meta" id="aiRunMeta">今日 0 人 · V7.4.0</div>
+        </div>
+        <div class="ai-sidebox">
+          <h4>使用顺序</h4>
+          <ol>
+            <li>系统设置填 DeepSeek Key（可选）</li>
+            <li>选岗位 → 填招聘要求 → 保存</li>
+            <li>上传该岗位知识库 → 填补充指令</li>
+            <li>开启自动回复（自动发送默认关）</li>
+            <li>Edge 插件加载后点「开始运行」</li>
+            <li>在下方日志核对评分与回复结果</li>
+          </ol>
+        </div>
+        <div class="ai-sidebox ai-sidebox-warn">
+          <h4>合规与风险</h4>
+          <p>自动打招呼 / 自动发送默认关闭。开启前请确认符合 BOSS 直聘的使用规范；出现验证码或异常提示请立即点「停止」。平台不做验证码绕过、不使用代理与多账号。</p>
+        </div>
+        <div class="ai-sidebox">
+          <h4>端口自适应</h4>
+          <p id="aiPortInfo">正在检测…</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="ai-toast" id="aiToast"></div>
+</div>
+
+<!-- ========== V7.3：BOSS 工作台（6 个内部 Tab，内容由 boss_v732.js 填充） ========== -->
+<div class="page" id="page-boss732">
+  <div class="section-title">
+    BOSS 工作台
+    <span class="section-tip">V7.4 · 只读安全底座 · 展示 / 生成草稿 / 配置（零发送零点击）</span>
+  </div>
+  <div class="v732-tabs" id="v732Tabs">
+    <button class="v732-tab active" data-tab="safe">① 安全底座</button>
+    <button class="v732-tab" data-tab="jobs">② 岗位同步</button>
+    <button class="v732-tab" data-tab="inbox">③ 已投递</button>
+    <button class="v732-tab" data-tab="revive">④ 待恢复</button>
+    <button class="v732-tab" data-tab="channels">⑤ 策略配置</button>
+    <button class="v732-tab" data-tab="report">⑥ 干跑报告</button>
+  </div>
+
+  <div class="v732-pane active" id="v732-pane-safe">
+    <div class="v732-state loading" id="v732-state-safe">加载中…</div>
+    <div id="v732-body-safe"></div>
+    <div class="v732-result" id="v732-result-safe"></div>
+  </div>
+  <div class="v732-pane" id="v732-pane-jobs">
+    <div class="v732-state loading" id="v732-state-jobs">加载中…</div>
+    <div id="v732-body-jobs"></div>
+    <div class="v732-result" id="v732-result-jobs"></div>
+  </div>
+  <div class="v732-pane" id="v732-pane-inbox">
+    <div class="v732-state loading" id="v732-state-inbox">加载中…</div>
+    <div id="v732-body-inbox"></div>
+    <div class="v732-result" id="v732-result-inbox"></div>
+  </div>
+  <div class="v732-pane" id="v732-pane-revive">
+    <div class="v732-state loading" id="v732-state-revive">加载中…</div>
+    <div id="v732-body-revive"></div>
+    <div class="v732-result" id="v732-result-revive"></div>
+  </div>
+  <div class="v732-pane" id="v732-pane-channels">
+    <div class="v732-state loading" id="v732-state-channels">加载中…</div>
+    <div id="v732-body-channels"></div>
+    <div class="v732-result" id="v732-result-channels"></div>
+  </div>
+  <div class="v732-pane" id="v732-pane-report">
+    <div class="v732-state loading" id="v732-state-report">加载中…</div>
+    <div id="v732-body-report"></div>
+    <div class="v732-result" id="v732-result-report"></div>
+  </div>
+</div>
+
+<div class="page" id="page-candidates">
+  <div class="arch-seg" id="candSeg">
+    <button class="arch-seg-btn active" id="segNormal">在途候选人</button>
+    <button class="arch-seg-btn" id="segArchived">已归档在途候选人</button>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnAddCand">+ 新增候选人</button>
+    <button class="btn" id="btnPasteCand">粘贴文本录入</button>
+    <button class="btn" id="btnUploadResume">上传简历</button>
+    <input type="file" id="resumeFile" accept=".txt,.md,.pdf,.docx" style="display:none">
+    <span class="toolbar-sep"></span>
+    <button class="btn btn-success" id="btnImportCand">Excel 导入</button>
+    <button class="btn btn-success" id="btnExport">导出 Excel</button>
+    <button class="btn" id="btnColSettings" title="设置列的显示/隐藏">列设置</button>
+    <span class="toolbar-sep"></span>
+    <label class="frozen-label">冻结列</label>
+    <select id="frozenSelect" title="横向滚动时固定前 N 列">
+      <option value="0">0 列</option>
+      <option value="1">1 列</option>
+      <option value="2">2 列</option>
+      <option value="3">3 列</option>
+      <option value="4">4 列</option>
+      <option value="5">5 列</option>
+      <option value="6">6 列</option>
+    </select>
+    <span class="toolbar-sep"></span>
+    <button class="btn" id="btnClearFilter" title="清除全部列筛选">一键清除筛选</button>
+    <input type="file" id="candImportFile" accept=".xlsx,.xls" style="display:none">
+  </div>
+
+  <div class="grid-hint" id="gridHint">单击单元格可原地编辑 · 双击行查看详情 · 点击列名排序 · 拖动列名调整顺序 · 拖动列名右侧边缘调整列宽 · 列头筛选即改即查 · 列设置可隐藏/显示字段 · 冻结列可固定前 N 列</div>
+  <div class="table-wrap" id="candTableWrap">
+    <table class="table cand-table" id="candTable">
+      <colgroup id="candColgroup"></colgroup>
+      <thead id="candThead"></thead>
+      <tbody id="candTbody"></tbody>
+    </table>
+  </div>
+  <div class="table-footer" id="candCount">共 0 人</div>
+</div>
+
+<!-- ========== V7.4：简历收件箱 ========== -->
+<div class="page" id="page-resume">
+  <div class="resume-head">
+    <div>
+      <div class="section-title">简历收件箱 <span class="section-tip">下载完成后自动识别；确认后归档、改名，可一键导入在途候选人</span></div>
+      <div class="resume-stats" id="resumeStats"></div>
+    </div>
+    <div class="resume-actions">
+      <button class="btn btn-primary" id="btnResumePick">选择文件</button>
+      <button class="btn" id="btnResumeScan">扫描文件夹</button>
+      <button class="btn" id="btnResumeRefresh">刷新</button>
+      <input type="file" id="resumeUpload" multiple accept=".pdf,.docx,.doc,.txt,.md,.rtf" style="display:none">
+    </div>
+  </div>
+  <div class="resume-drop" id="resumeDrop">
+    <b>把简历拖到这里</b><span>拖入 = 复制归档，原文件保留；浏览器下载的文件会自动出现在「待确认」</span>
+  </div>
+  <div class="arch-seg" id="resumeSeg">
+    <button class="arch-seg-btn active" data-status="pending">待确认</button>
+    <button class="arch-seg-btn" data-status="archived">已归档</button>
+    <button class="arch-seg-btn" data-status="imported">已导入</button>
+    <button class="arch-seg-btn" data-status="ignored">已忽略</button>
+    <button class="arch-seg-btn" data-status="all">全部</button>
+  </div>
+  <div class="resume-search">
+    <input type="text" id="resumeSearch" placeholder="搜索原文件名 / 归档名 / 页面标题">
+    <button class="btn btn-sm" id="btnResumeSearch">搜索</button>
+  </div>
+  <div class="table-wrap" id="resumeTableWrap">
+    <table class="table resume-table" id="resumeTable">
+      <thead>
+        <tr>
+          <th style="width:34px"><input type="checkbox" id="resumeAll" title="全选本页"></th>
+          <th>原文件</th>
+          <th>识别结果</th>
+          <th>来源</th>
+          <th>大小</th>
+          <th>时间</th>
+          <th>状态</th>
+          <th style="width:190px">操作</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="table-footer" id="resumeFooter">共 0 条</div>
+  <div class="resume-batchbar" id="resumeBatchBar" style="display:none">
+    <span>已选 <b id="resumeChecked">0</b> 个</span>
+    <select id="resumeBatchRule" title="批量归档位置"></select>
+    <label><input type="checkbox" id="resumeBatchImport"> 归档后导入</label>
+    <button class="btn btn-primary btn-sm" id="btnResumeBatchArchive">批量归档</button>
+    <button class="btn btn-sm" id="btnResumeBatchIgnore">批量忽略</button>
+  </div>
+</div>
+
+<!-- 扫描文件夹弹窗 -->
+<div class="modal-mask" id="resumeScanModal">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header"><span>扫描文件夹</span><button class="modal-close" data-close="resumeScanModal">×</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <label>文件夹路径</label><input type="text" id="resumeScanFolder" placeholder="如 C:\Users\你的用户名\Downloads">
+        <label>最近天数</label><input type="number" id="resumeScanDays" value="0" min="0" placeholder="0 = 不限">
+        <label>包含子目录</label><select id="resumeScanRecursive"><option value="0">否</option><option value="1">是（最多 3 层）</option></select>
+        <label>归档位置</label><select id="resumeScanRule"></select>
+      </div>
+      <div class="resume-scan-actions">
+        <button class="btn" id="btnResumeScanPreview">扫描预览</button>
+        <span class="section-tip" id="resumeScanTip"></span>
+      </div>
+      <div class="table-wrap" style="max-height:300px">
+        <table class="table resume-table" id="resumeScanTable">
+          <thead><tr><th style="width:34px"><input type="checkbox" id="resumeScanAll"></th><th>文件</th><th>识别</th><th>大小</th><th>修改时间</th><th>状态</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close="resumeScanModal">取消</button>
+      <button class="btn btn-primary" id="btnResumeScanArchive">归档选中</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 列设置弹窗 ========== -->
+<div class="modal-mask" id="colSetModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header"><span>字段显示设置</span><button class="modal-close" data-close="colSetModal">×</button></div>
+    <div class="modal-body">
+      <div class="col-set-grid" id="colSetGrid"></div>
+      <div style="margin-top:10px;font-size:12px;color:#909399">取消勾选 = 隐藏该列（列顺序与数据不受影响）</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close="colSetModal">关闭</button>
+      <button class="btn btn-primary" id="btnColSetApply">应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== V7：录用办理 ========== -->
+<div class="page" id="page-offers">
+  <div class="panel">
+    <div class="panel-header">
+      <span>待办理（候选人状态 = 待录用）</span>
+      <span id="offerPendingCount" class="section-tip" style="margin-left:8px"></span>
+    </div>
+    <div class="panel-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>姓名</th><th>应聘岗位</th><th>学历</th><th>期望薪资</th><th>更新时间</th><th>操作</th></tr></thead>
+          <tbody id="offerPendingTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel-body" style="border-top:1px solid #ebeef5;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btnOfferRefresh">刷新</button>
+      <button class="btn" id="btnOfferOpenOutput">打开 Offer 输出目录</button>
+      <span id="offerExeTip" style="font-size:12px;color:#909399"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><span>最近办理记录</span></div>
+    <div class="panel-body" style="padding:0">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>时间</th><th>候选人</th><th>动作</th><th>结果</th><th>说明</th></tr></thead>
+          <tbody id="offerRecordsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 系统设置 ========== -->
+<div class="page" id="page-settings">
+  <div class="panel" style="max-width:640px">
+    <div class="panel-header"><span>DeepSeek AI 配置</span></div>
+    <div class="panel-body form-grid">
+      <label>API Key <span class="req">*</span></label>
+      <input type="password" id="sApiKey" placeholder="sk-... 获取: platform.deepseek.com">
+      <label>API 地址</label>
+      <input type="text" id="sBaseUrl" placeholder="https://api.deepseek.com">
+      <label>模型名</label>
+      <input type="text" id="sModel" placeholder="deepseek-chat">
+      <label>公司名称</label>
+      <input type="text" id="sCompany" placeholder="用于话术中的自我介绍（可选）">
+      <label>AI 开关</label>
+      <select id="sAiEnabled"><option value="1">启用</option><option value="0">停用（仅用本地规则）</option></select>
+      <label>强烈推荐阈值</label>
+      <input type="number" id="sStrong" placeholder="85">
+      <label>建议沟通阈值</label>
+      <input type="number" id="sNormal" placeholder="60">
+      <div></div>
+      <div>
+        <button class="btn btn-primary" id="btnSaveSettings">保存设置</button>
+        <span class="save-tip" id="settingsTip"></span>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="max-width:640px">
+    <div class="panel-header"><span>录用流程 / 信息自动填写程序（V7 新增）</span></div>
+    <div class="panel-body form-grid">
+      <label>信息填写 EXE</label>
+      <input type="text" id="sOfferExe" placeholder="留空 = 自动查找同级 02_信息自动填写V7.4\信息自动填写V7.4.exe">
+      <label>Offer 输出目录</label>
+      <input type="text" id="sOfferOutput" placeholder="留空 = 同级 02_信息自动填写V7.4\输出">
+      <div></div>
+      <div>
+        <button class="btn" id="btnOfferCheck">检测程序</button>
+        <button class="btn" id="btnOfferOpenOutput2">打开输出目录</button>
+        <span class="save-tip" id="offerSettingsTip"></span>
+      </div>
+      <div></div>
+      <div style="font-size:12px;color:#909399;line-height:1.8">
+        平台不内嵌 Offer 套打功能；点「生成录用文件」会调用独立的信息自动填写程序。<br>
+        两个程序分开升级、分开备份，平台数据库仍然只保存候选人/招聘流程数据。
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="max-width:640px">
+    <div class="panel-header"><span>顶部导航显示</span></div>
+    <div class="panel-body">
+      <div style="font-size:12px;color:#909399;line-height:1.8;margin-bottom:10px">
+        取消勾选 = 隐藏对应顶部页签；系统设置始终显示。隐藏只影响界面入口，不删除数据。
+      </div>
+      <div id="navVisibility" style="display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px">
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navOverview"> 招聘总览</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navJobs"> 岗位管理</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navBoss"> BOSS 推荐牛人</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navBoss732"> BOSS 工作台</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navAi"> AI 助手</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navCandidates"> 在途候选人</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navResume"> 简历收件箱</label>
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="navOffers"> 录用办理</label>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="max-width:1100px">
+    <div class="panel-header"><span>简历归档与命名（V7.4 新增）</span></div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <label>下载监听</label>
+        <select id="sResumeEnabled"><option value="1">启用</option><option value="0">停用</option></select>
+        <label>下载完成后</label>
+        <select id="sResumeConfirm">
+          <option value="1">每次确认（推荐）</option>
+          <option value="0">命中“自动归档”规则时直接归档</option>
+        </select>
+        <label>重复候选人</label>
+        <select id="sResumeDuplicate">
+          <option value="ask">询问（推荐）</option>
+          <option value="update">更新已有</option>
+          <option value="new">新建</option>
+          <option value="skip">仅归档</option>
+        </select>
+        <label>重名文件</label>
+        <select id="sResumeCollision">
+          <option value="rename">自动加 _2（推荐）</option>
+          <option value="skip">跳过</option>
+          <option value="overwrite">覆盖（谨慎）</option>
+        </select>
+        <label>允许格式</label>
+        <input type="text" id="sResumeExt" placeholder=".pdf,.docx,.doc,.txt,.md,.rtf">
+        <label>最小文件（KB）</label>
+        <input type="number" id="sResumeMinKb" min="0" placeholder="20">
+        <label>忽略关键词</label>
+        <input type="text" id="sResumeIgnore" placeholder="模板,样例,说明">
+        <label>归档方式</label>
+        <select id="sResumeMove"><option value="1">移动到归档目录（推荐）</option><option value="0">复制（保留原文件）</option></select>
+        <label>导入后状态</label>
+        <select id="sResumeImportStatus">
+          <option>待联系</option><option>待推荐</option><option>待部门反馈</option><option>待面试</option>
+        </select>
+        <div></div>
+        <div><button class="btn btn-primary" id="btnSaveResumeSettings">保存归档设置</button><span class="save-tip" id="resumeSettingsTip"></span></div>
+      </div>
+      <div class="resume-rule-head">
+        <h4>归档位置与命名规则</h4>
+        <button class="btn btn-primary btn-sm" id="btnAddResumeRule">+ 新增规则</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table resume-rule-table" id="resumeRuleTable">
+          <thead><tr><th>规则</th><th>目标文件夹</th><th>命名规则</th><th>匹配</th><th>默认岗位</th><th>自动导入</th><th>状态</th><th style="width:120px">操作</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="form-note" style="line-height:1.9">
+        变量：<code>{姓名}</code> <code>{应聘岗位}</code> <code>{学历}</code> <code>{学校}</code> <code>{工作年限}</code>
+        <code>{电话}</code> <code>{邮箱}</code> <code>{来源}</code> <code>{日期}</code> <code>{序号}</code>
+        <code>{原文件名}</code> <code>{扩展名}</code><br>
+        子目录模板可选，如 <code>{应聘岗位}\{年}-{月}</code> 或 <code>{姓名}_{应聘岗位}</code>；文件重名默认自动加 _2，不覆盖。
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="max-width:640px">
+    <div class="panel-header"><span>使用说明</span></div>
+    <div class="panel-body" style="line-height:1.9">
+      1. 先在上方填入 DeepSeek API Key 并保存（不填也能用，走本地规则解析）<br>
+      2. 「岗位管理」新增岗位：可手动填，也可粘贴招聘文字让 AI 解析；「备注」填写其他要求，会作为 AI 匹配参考<br>
+      3. 先在下方「简历归档与命名」新增归档位置；浏览器下载简历后，到「简历收件箱」确认 → 自动改名归档 → 可一键导入在途候选人<br>
+      4. 「在途候选人」新增候选人：粘贴文本 / 上传简历文件 → AI 解析（自动结合岗位库确认意向岗位）→ 确认录入<br>
+      5. 在途候选人表格支持 Excel 式操作：单击单元格编辑、列头筛选、拖动列排序、双击行查看详情<br>
+      6. 候选人状态改为「待录用」时，平台会询问是否进行录用流程文件填写；也可到「录用办理」页统一处理<br>
+      7. Offer 套打由独立的「信息自动填写程序」完成，平台只负责启动并记录，不改平台数据库结构<br>
+      8. 数据保存在 EXE 同目录的 <b>data.db</b>，备份 = 拷走这个文件
+    </div>
+  </div>
+</div>
+
+<!-- ========== BOSS 任务配置弹窗 ========== -->
+<div class="modal-mask" id="bossTaskModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span id="bossTaskModalTitle">新建 BOSS 任务</span><button class="modal-close" data-close="bossTaskModal">×</button></div>
+    <div class="modal-body form-grid">
+      <label>任务名称</label><input type="text" id="btName" placeholder="如：电气工程师-只读筛选">
+      <label>目标岗位 <span class="req">*</span></label><select id="btJob"></select>
+      <label>运行模式</label>
+      <select id="btMode">
+        <option value="lite">Lite 只读（推荐先跑：扫卡片、评分、定位、复制话术）</option>
+        <option value="standard">Standard 增强（可受控打开简历、复筛、预填话术）</option>
+      </select>
+      <label>看简历上限</label><input type="number" id="btResumeCap" value="3" min="1" max="5">
+      <label>沟通方式</label>
+      <select id="btSendMode">
+        <option value="copy">复制话术，我自己发送（推荐）</option>
+        <option value="prefill">预填到聊天框，我自己发送</option>
+      </select>
+      <label>每轮上限</label><input type="number" id="btPerRun" value="3" min="1" max="20">
+      <label>每日上限</label><input type="number" id="btDaily" value="20" min="1" max="100">
+      <label>工作时间</label>
+      <div class="iv-selects"><input type="time" id="btWorkStart" value="09:00"><span class="iv-to">至</span><input type="time" id="btWorkEnd" value="18:00"></div>
+      <label>年龄范围</label>
+      <div class="iv-selects"><input type="number" id="btAgeMin" placeholder="最小"><span class="iv-to">~</span><input type="number" id="btAgeMax" placeholder="最大"></div>
+      <label>学历硬筛</label><select id="btEducation"><option value="">按岗位学历</option></select>
+      <label>最低经验（年）</label><input type="number" id="btYearsMin" placeholder="如 3，留空按岗位要求">
+      <label>城市</label><input type="text" id="btCity" placeholder="如 苏州，留空不限">
+      <label>活跃度</label>
+      <select id="btActive"><option value="">不限</option><option>今日活跃</option><option>本周活跃</option><option>在线</option></select>
+      <label>关键词</label><input type="text" id="btKeyword" placeholder="逗号分隔，如 PLC,电气">
+      <label>简历通过才推荐</label><div class="boss-check"><input type="checkbox" id="btResumePass"><span>是</span></div>
+      <label>打招呼模板</label>
+      <textarea id="btGreeting" rows="3" placeholder="可留空由 AI/规则生成；支持 {name} {job} {city} {years} {skills}"></textarea>
+      <label>说明</label>
+      <div class="form-note">Standard 的“看简历”会在前台打开 BOSS 简历，单次最多 3 份、每天最多 10 份；遇到验证码/异常立即停止。首版不会自动发送消息。</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close="bossTaskModal">取消</button>
+      <button class="btn btn-primary" id="btnBossTaskSave">保存任务</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 岗位编辑弹窗 ========== -->
+<div class="modal-mask" id="jobModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span id="jobModalTitle">新增岗位</span><button class="modal-close" data-close="jobModal">×</button></div>
+    <div class="modal-body form-grid">
+      <label>岗位编号</label><input type="text" id="jJobNo" placeholder="留空自动生成，如 JOB-2026-0001">
+      <label>招聘批次</label><input type="text" id="jBatch" placeholder="如 2026届春季招聘 / 第2批">
+      <label>岗位名称 <span class="req">*</span></label><input type="text" id="jTitle">
+      <label>需求部门</label><input type="text" id="jDepartment">
+      <label>薪资预算</label><input type="text" id="jSalary" placeholder="如 8-12K">
+      <label>学历要求</label>
+      <select id="jEducation"><option value="">不限</option><option>初中</option><option>中专</option><option>高中</option><option>大专</option><option>本科</option><option>硕士</option><option>博士</option><option>其他</option><option>未知</option></select>
+      <label>经验要求</label><input type="text" id="jExperience" placeholder="如 3-5年">
+      <label>技能要求</label><input type="text" id="jSkills" placeholder="逗号分隔">
+      <label>工作城市</label><input type="text" id="jCity">
+      <label>招聘人数</label><input type="number" id="jHeadcount">
+      <label>负责人</label><input type="text" id="jOwner">
+      <label>截止日期</label><input type="date" id="jDeadline">
+      <label>状态</label>
+      <select id="jStatus"><option>招聘中</option><option>已暂停</option><option>已关闭</option></select>
+      <label>岗位职责</label><textarea id="jResponsibility" rows="3" class="auto-grow"></textarea>
+      <label>岗位要求</label><textarea id="jRequirement" rows="3" class="auto-grow"></textarea>
+      <label>备注（其他要求）</label><textarea id="jNotes" rows="2" class="auto-grow" placeholder="其他要求，如：能接受加班、懂MES优先、需出差等，将作为 AI 匹配参考"></textarea>
+      <label>AI 人才画像</label>
+      <textarea id="jTalentProfile" rows="3" class="auto-grow" placeholder="沉淀该岗位的 AI 人才画像：核心能力、加分项、淘汰红线等。当前可手动维护，填写后会作为 AI 匹配参考；后续版本将由 AI 结合被淘汰候选人的备注自动学习并持续优化。"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close="jobModal">取消</button>
+      <button class="btn btn-primary" id="btnSaveJob">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 岗位 AI 解析弹窗 ========== -->
+<div class="modal-mask" id="jobParseModal">
+  <div class="modal">
+    <div class="modal-header"><span>粘贴岗位文字 → AI 解析</span><button class="modal-close" data-close="jobParseModal">×</button></div>
+    <div class="modal-body">
+      <textarea id="jobParseText" rows="10" placeholder="把 BOSS/招聘网站上的岗位描述整段粘贴到这里..." style="width:100%"></textarea>
+      <div class="parse-status" id="jobParseStatus"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close="jobParseModal">取消</button>
+      <button class="btn btn-primary" id="btnDoJobParse">AI 解析</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 候选人弹窗（新增/编辑共用） ========== -->
+<div class="modal-mask" id="candModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span id="candModalTitle">新增候选人</span><button class="modal-close" data-close="candModal">×</button></div>
+    <div class="modal-body">
+      <!-- 录入方式切换 -->
+      <div class="input-mode" id="candInputMode">
+        <textarea id="candParseText" rows="6" placeholder="粘贴候选人简历/文本信息，点「AI 解析」自动填表（自动结合岗位库确认意向岗位）..." style="width:100%"></textarea>
+        <div style="margin-top:8px">
+          <button class="btn btn-primary btn-sm" id="btnDoCandParse">AI 解析</button>
+          <button class="btn btn-sm" id="btnSkipParse">直接手填</button>
+          <span class="parse-status" id="candParseStatus"></span>
+        </div>
+      </div>
+      <!-- 表单 -->
+      <div class="form-grid" id="candForm" style="display:none;margin-top:12px">
+        <label>姓名 <span class="req">*</span></label><input type="text" id="cName">
+        <label>来源渠道</label><input type="text" id="cSource" list="sourceChannelList" placeholder="如 BOSS直聘 / 智联招聘 / 内推">
+        <datalist id="sourceChannelList">
+          <option value="BOSS直聘"></option><option value="前程无忧"></option>
+          <option value="智联招聘"></option><option value="猎聘"></option>
+          <option value="内推"></option><option value="校招"></option>
+          <option value="手动录入"></option><option value="文本粘贴"></option>
+        </datalist>
+        <label>性别</label>
+        <select id="cGender"><option value="">未知</option><option>男</option><option>女</option></select>
+        <label>现居地</label><input type="text" id="cLocation">
+        <label>院校名称</label><input type="text" id="cSchool">
+        <label>学历层次</label>
+        <select id="cEducation"><option value="">未知</option><option>初中</option><option>中专</option><option>高中</option><option>大专</option><option>本科</option><option>硕士</option><option>博士</option><option>其他</option></select>
+        <label>英语等级</label><input type="text" id="cEnglish" placeholder="如 CET-4">
+        <label>工作年限</label><input type="number" id="cYears">
+        <label>意向岗位</label><input type="text" id="cIntendedJob" list="jobList">
+        <label>所属招聘批次</label><select id="cJobId"><option value="">未指定（按意向岗位自动匹配）</option></select>
+        <label>技能标签</label><input type="text" id="cSkills" placeholder="逗号分隔">
+        <label>期望薪资</label><input type="text" id="cSalaryExpect">
+        <label>手机</label><input type="text" id="cPhone">
+        <label>微信</label><input type="text" id="cWechat">
+        <label>邮箱</label><input type="text" id="cEmail">
+        <label>状态</label>
+        <select id="cStatus"><option>待联系</option><option>待推荐</option><option>待部门反馈</option><option>待面试</option><option>面试中</option><option>待录用</option><option>已录用</option><option>已拒绝</option><option>不通过</option></select>
+        <label>拟面试时间</label>
+        <div class="iv-selects">
+          <select id="ivYear"><option value="">年</option></select>
+          <select id="ivMonth"><option value="">月</option></select>
+          <select id="ivDay"><option value="">日</option></select>
+          <select id="ivTime"><option value="">时间</option></select>
+        </div>
+        <label>备注</label><textarea id="cNotes" rows="2"></textarea>
+        <label>工作经历（JSON）</label>
+        <textarea id="cWorkExp" rows="3" placeholder='由 AI 解析自动生成，一般无需手填。格式：[{"period":"2020.03-2023.06","company":"XX公司","position":"软件工程师","summary":"负责..."}]'></textarea>
+        <label>项目经历（JSON）</label>
+        <textarea id="cProjExp" rows="3" placeholder='由 AI 解析自动生成，一般无需手填。格式：[{"period":"2021.01-2021.08","name":"XX系统","role":"开发","summary":"负责..."}]'></textarea>
+      </div>
+      <datalist id="jobList"></datalist>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close="candModal">取消</button>
+      <button class="btn btn-primary" id="btnSaveCand">保存录入</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 候选人详情抽屉 ========== -->
+<div class="drawer-mask" id="drawerMask"></div>
+<div class="drawer" id="candDrawer">
+  <div class="drawer-header">
+    <span id="drawerName">候选人详情</span>
+    <button class="modal-close" id="btnCloseDrawer">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<!-- ========== BOSS 候选人详情弹窗 ========== -->
+<div class="modal-mask" id="bossCandModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span id="bossCandTitle">候选人详情</span><button class="modal-close" data-close="bossCandModal">×</button></div>
+    <div class="modal-body" id="bossCandBody"></div>
+    <div class="modal-footer boss-cand-footer">
+      <button class="btn btn-primary" id="bossCandLocate">在 BOSS 中定位</button>
+      <button class="btn" id="bossCandOpenResume">看简历</button>
+      <button class="btn" id="bossCandCopy">复制话术</button>
+      <button class="btn" id="bossCandPrefill">预填话术</button>
+      <span class="toolbar-sep"></span>
+      <button class="btn" id="bossCandRescreen">AI 复核</button>
+      <button class="btn btn-success" id="bossCandApprove">通过（不发送）</button>
+      <button class="btn" id="bossCandReject">拒绝</button>
+      <button class="btn" id="bossCandImport">导入在途候选人</button>
+      <button class="btn btn-danger" id="bossCandBlock">加入黑名单</button>
+      <button class="btn" data-close="bossCandModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== V7.4：归档规则编辑 ========== -->
+<div class="modal-mask" id="resumeRuleModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span id="resumeRuleTitle">新增归档规则</span><button class="modal-close" data-close="resumeRuleModal">×</button></div>
+    <div class="modal-body form-grid">
+      <label>规则名称 <span class="req">*</span></label><input type="text" id="rrName" placeholder="如 BOSS 简历">
+      <label>目标文件夹 <span class="req">*</span></label>
+      <div class="resume-folder-row">
+        <input type="text" id="rrFolder" placeholder="如 D:\招聘\简历\BOSS">
+        <button class="btn btn-sm" id="btnRRValidate">检测</button>
+      </div>
+      <label>子目录模板</label><input type="text" id="rrSubfolder" placeholder="可空，如 {应聘岗位}\{年}-{月}">
+      <label>命名规则</label><input type="text" id="rrPattern" value="{姓名}_{应聘岗位}_{日期}">
+      <label>匹配来源</label><input type="text" id="rrSites" placeholder="逗号分隔，如 zhipin.com,BOSS">
+      <label>匹配关键词</label><input type="text" id="rrKeywords" placeholder="逗号分隔，如 内推,推荐">
+      <label>默认岗位</label><select id="rrJob"><option value="">不指定（按识别结果匹配）</option></select>
+      <label>来源标签</label><input type="text" id="rrSource" placeholder="如 BOSS直聘 / 内推">
+      <label>归档后自动导入</label><select id="rrAutoImport"><option value="1">是</option><option value="0">否</option></select>
+      <label>命中后自动归档</label><select id="rrAutoArchive"><option value="0">否（弹确认）</option><option value="1">是</option></select>
+      <label>设为默认规则</label><select id="rrDefault"><option value="0">否</option><option value="1">是</option></select>
+      <label>启用</label><select id="rrEnabled"><option value="1">启用</option><option value="0">停用</option></select>
+      <div></div>
+      <div class="resume-preview">
+        <span>预览：</span><code id="rrPreview">-</code>
+        <button class="btn btn-sm" id="btnRRPreview">刷新预览</button>
+      </div>
+      <div></div>
+      <div><button class="btn btn-primary" id="btnRRSave">保存规则</button><span class="save-tip" id="rrTip"></span></div>
+    </div>
+    <div class="modal-footer"><button class="btn" data-close="resumeRuleModal">取消</button></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js?v=7.4.0"></script>
+<script src="/static/ai_assistant.js?v=7.4.0"></script>
+<script src="/static/boss_v732.js?v=7.4.0"></script>
+<script src="/static/resume.js?v=7.4.0"></script>
+</body>
+</html>

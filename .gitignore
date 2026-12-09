@@ -1,0 +1,34 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# ---------- 打包与交付产物 ----------
+*.exe
+*.zip
+*.lnk
+SHA256.txt
+运行库/
+
+# ---------- 运行时数据库与用户数据（绝不入库）----------
+*.db
+*.db-shm
+*.db-wal
+uploads/
+exports/
+boss_snapshots/
+data.db
+
+# ---------- 环境变量 ----------
+.env
+.env.*
+!.env.example
+
+# ---------- 系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+runtime_port.txt

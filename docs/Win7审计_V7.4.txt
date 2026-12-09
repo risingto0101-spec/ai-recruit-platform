@@ -1,0 +1,73 @@
+# V7.4 Windows 7 兼容性审计（静态）
+
+> 目标机：Windows 7 SP1 x64，无 Python、无 WebView2  
+> 审计日期：2026-11-14  
+> 结论：构建链与依赖与 V7.3 一致，未引入新运行时；**尚未在 Win7 真机运行**。
+
+---
+
+## 一、构建链
+
+| 项 | 值 | 说明 |
+|---|---|---|
+| Python | 3.8.10 x64 | 3.9+ 在 Win7 缺 `api-ms-win-core-path-l1-1-0.dll` |
+| PyInstaller | 5.13.2 | 6.x 不再支持 Win7 |
+| 平台 | onefile，console | 与 V7.3 相同 |
+| 信息填写 | onedir，windowed | 与 V7.3 相同 |
+| Qt | PySide2 5.15.2.1 / Qt 5.15 | Qt6 不支持 Win7 |
+| UPX | 关闭 | 降低杀毒误报 |
+
+---
+
+## 二、新增依赖检查
+
+V7.4 简历归档只使用标准库 + 已有依赖：
+
+* `hashlib`、`shutil`、`os`、`re`、`json`、`sqlite3`、`subprocess`：Python 标准库；
+* PDF 正文：`pypdf`（V7.3 已打包）；
+* DOCX 正文：`python-docx`（V7.3 已打包）；
+* AI：`requests`（V7.3 已打包）；
+* 无 OCR、无浏览器内核、无 Node/Electron/WebView2。
+
+结论：平台 EXE 不需要新增 VC 运行库或系统组件。
+
+---
+
+## 三、Win7 系统 API / 路径
+
+* 文件移动使用 `shutil.move` / `os.replace`，兼容 NTFS 与跨盘；
+* `os.startfile`、`explorer /select,` 为 Win7 已有功能；
+* 中文、空格、OneDrive 重定向路径均按 Unicode 处理；
+* 长路径：Win7 默认 260 字符，命名引擎限制文件名主体 120 字符，超长给出提示；
+* 端口只监听 `127.0.0.1`，不依赖防火墙入站规则；
+* onefile 启动需 `%TEMP%` 可写；若企业电脑禁止临时目录，需将 `TEMP/TMP` 指到可写目录（与 V7.3 相同）。
+
+---
+
+## 四、Edge 兼容
+
+* Win7 最后可用 Edge 为 109；
+* 扩展为 Manifest V3，使用 `downloads`、`notifications`、`windows.create`、`alarms`、`storage`；
+* 这些 API 在 Edge 109 可用；
+* 安装方式：`edge://extensions` → 开发人员模式 → 加载解压缩的扩展 → 选 `extension` 文件夹；
+* 若企业策略禁用开发人员模式/第三方扩展，需 IT 放行；
+* 扩展只把本地路径回传 `127.0.0.1`，不访问外网、不上传文件。
+
+---
+
+## 五、需要实机确认
+
+- [ ] 平台 EXE 在 Win7 启动，浏览器打开首页；
+- [ ] 信息填写 EXE 在 Win7 启动，能读取模板、套打；
+- [ ] Edge 109 能加载扩展，权限提示正常；
+- [ ] 下载一份 PDF，通知出现，确认小窗能打开；
+- [ ] 归档目录可写（本地盘 / 网络盘 / OneDrive）；
+- [ ] 中文文件名、空格路径正常；
+- [ ] 关闭平台后重新打开，队列补传；
+- [ ] 8080 端口回退时插件仍能连接。
+
+---
+
+## 六、结论
+
+静态审计未发现 V7.4 新增的 Win7 阻断项。最终以目标机实机验收为准。

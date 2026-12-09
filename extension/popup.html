@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { width: 360px; font-family: "Microsoft YaHei", sans-serif; font-size: 14px; margin: 0; padding: 14px; background: #f5f7fa; }
+  h3 { margin: 0 0 10px; font-size: 15px; color: #1a73e8; }
+  .status { font-size: 12px; padding: 6px 10px; border-radius: 6px; margin-bottom: 10px; }
+  .status.ok { background: #e7f6ec; color: #16a34a; }
+  .status.err { background: #fdeaea; color: #dc2626; }
+  .status.loading { background: #e8f0fe; color: #1a73e8; }
+  textarea { width: 100%; box-sizing: border-box; border: 1px solid #dcdfe6; border-radius: 6px; padding: 8px; font-size: 12px; resize: vertical; min-height: 90px; }
+  .btn { width: 100%; box-sizing: border-box; border: none; border-radius: 6px; padding: 9px; font-size: 14px; cursor: pointer; margin-top: 8px; }
+  .btn-primary { background: #1a73e8; color: #fff; }
+  .btn-primary:hover { background: #1765cc; }
+  .btn-primary:disabled { opacity: .6; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover { background: #128a3d; }
+  .btn-success:disabled { opacity: .6; }
+  .btn-plain { background: #fff; border: 1px solid #dcdfe6; color: #606266; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { margin-top: 8px; flex: 1; }
+  .tip { font-size: 12px; color: #909399; margin-top: 8px; line-height: 1.6; }
+  .section-title { font-size: 13px; font-weight: 600; color: #606266; margin: 12px 0 6px; border-left: 3px solid #1a73e8; padding-left: 8px; }
+  #preview { display: none; margin-top: 8px; max-height: 200px; overflow-y: auto; background: #fff; border: 1px solid #e4e7ed; border-radius: 6px; padding: 8px; font-size: 12px; line-height: 1.7; }
+  #preview .pv-name { font-size: 14px; font-weight: 700; color: #1a73e8; }
+  #preview .pv-k { color: #909399; }
+  #preview .pv-hint { color: #16a34a; }
+  .ok-msg { margin-top: 8px; font-size: 13px; color: #16a34a; background: #e7f6ec; border-radius: 6px; padding: 8px; display: none; }
+</style>
+</head>
+<body>
+  <h3>AI 招聘助手 V7.4 - 推荐牛人 / 简历归档</h3>
+  <div class="status" id="svcStatus">正在检测本地服务...</div>
+
+  <div class="section-title">简历收件箱（V7.4 新增）</div>
+  <div class="status" id="resumeStatus">正在读取待确认简历...</div>
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btnOpenResume">打开简历收件箱</button>
+    <button class="btn btn-plain" id="btnPauseResume">暂停 30 分钟</button>
+  </div>
+  <div class="tip">浏览器下载简历后会自动通知；本机平台未启动时先排队，启动后补传。</div>
+
+  <div class="section-title">BOSS 推荐牛人 / 聊天（V6.0）</div>
+  <select id="bossTaskSelect" style="width:100%;box-sizing:border-box;border:1px solid #dcdfe6;border-radius:6px;padding:7px;font-size:13px;background:#fff"></select>
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btnBossScan">扫描当前 BOSS 页面</button>
+    <button class="btn btn-plain" id="btnBossResume">采集当前简历</button>
+  </div>
+  <button class="btn btn-plain" id="btnBossSnapshot">保存页面结构（含 iframe）</button>
+  <div class="status" id="bossStatus" style="display:none"></div>
+  <div class="tip">只读：不点“打招呼”、不发消息。Standard 模式的“看简历”是前台受控打开，单次最多 3 份。</div>
+
+  <div class="section-title">方式一：抓取当前页面</div>
+  <button class="btn btn-primary" id="btnGrab">抓取当前页面候选人</button>
+  <div class="tip">在 BOSS直聘 等候选人简历页点此，自动把页面文字填入下方输入框</div>
+
+  <div class="section-title">方式二：手动粘贴录入</div>
+  <textarea id="inputText" placeholder="在此粘贴候选人信息（简历/文字/微信转发内容均可），然后点下方「AI 解析」"></textarea>
+  <div class="btn-row">
+    <button class="btn btn-primary" id="btnParse">AI 解析</button>
+    <button class="btn btn-plain" id="btnOpen">打开招聘系统</button>
+  </div>
+  <div class="status" id="parseStatus" style="display:none"></div>
+  <div id="preview"></div>
+  <button class="btn btn-success" id="btnImport" style="display:none">确认导入在途候选人</button>
+  <div class="ok-msg" id="okMsg"></div>
+<script src="popup.js"></script>
+</body>
+</html>

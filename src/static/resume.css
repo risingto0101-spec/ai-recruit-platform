@@ -1,0 +1,244 @@
+/* V7.4 简历收件箱 / 归档规则 */
+.nav-badge {
+  display: inline-block;
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  padding: 0 4px;
+  margin-left: 4px;
+  border-radius: 8px;
+  background: #f56c6c;
+  color: #fff;
+  font-size: 10px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.resume-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.resume-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.resume-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 12px;
+}
+.resume-stat {
+  background: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  padding: 8px 14px;
+  min-width: 92px;
+}
+.resume-stat b {
+  display: block;
+  font-size: 20px;
+  color: #303133;
+  line-height: 1.3;
+}
+.resume-stat span {
+  font-size: 12px;
+  color: #909399;
+}
+.resume-stat.pending b { color: #e6a23c; }
+.resume-stat.imported b { color: #67c23a; }
+.resume-stat.failed b { color: #f56c6c; }
+
+.resume-drop {
+  border: 1.5px dashed #c0c4cc;
+  border-radius: 8px;
+  background: #fafbfc;
+  padding: 18px;
+  text-align: center;
+  color: #606266;
+  margin-bottom: 12px;
+  transition: all .15s;
+}
+.resume-drop b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.resume-drop span {
+  font-size: 12px;
+  color: #909399;
+}
+.resume-drop.over {
+  border-color: #409eff;
+  background: #ecf5ff;
+}
+
+.resume-search {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.resume-search input {
+  max-width: 360px;
+}
+
+.resume-table td {
+  vertical-align: middle;
+}
+.resume-file-name {
+  font-weight: 600;
+  color: #303133;
+  word-break: break-all;
+}
+.resume-file-sub {
+  font-size: 11px;
+  color: #909399;
+  margin-top: 2px;
+  word-break: break-all;
+}
+.resume-ident {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.resume-ident .name {
+  font-weight: 600;
+  font-size: 13px;
+  color: #303133;
+}
+.resume-ident .muted {
+  color: #909399;
+}
+.resume-status {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  background: #f4f4f5;
+  color: #909399;
+}
+.resume-status.pending { background: #fdf6ec; color: #e6a23c; }
+.resume-status.archived { background: #ecf5ff; color: #409eff; }
+.resume-status.imported { background: #f0f9eb; color: #67c23a; }
+.resume-status.failed, .resume-status.missing { background: #fef0f0; color: #f56c6c; }
+.resume-ops {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.resume-ops .btn {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.resume-batchbar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, .04);
+  z-index: 3;
+}
+.resume-batchbar select {
+  min-width: 180px;
+}
+.resume-batchbar label {
+  font-size: 12px;
+  color: #606266;
+}
+
+.resume-rule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f2f5;
+}
+.resume-rule-head h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.resume-rule-table {
+  table-layout: fixed;
+}
+.resume-rule-table th:nth-child(1), .resume-rule-table td:nth-child(1) { width: 100px; }
+.resume-rule-table th:nth-child(2), .resume-rule-table td:nth-child(2) { width: 260px; }
+.resume-rule-table th:nth-child(3), .resume-rule-table td:nth-child(3) { width: 200px; }
+.resume-rule-table th:nth-child(4), .resume-rule-table td:nth-child(4) { width: 120px; }
+.resume-rule-table th:nth-child(5), .resume-rule-table td:nth-child(5) { width: 100px; }
+.resume-rule-table th:nth-child(6), .resume-rule-table td:nth-child(6) { width: 60px; }
+.resume-rule-table th:nth-child(7), .resume-rule-table td:nth-child(7) { width: 50px; }
+.resume-rule-table th:nth-child(8), .resume-rule-table td:nth-child(8) { width: 90px; }
+.resume-rule-table td {
+  font-size: 12px;
+  vertical-align: middle;
+  overflow: hidden;
+}
+.resume-rule-table .rule-name {
+  font-weight: 600;
+}
+.resume-rule-table code {
+  font-size: 11px;
+  color: #606266;
+  background: #f5f7fa;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.resume-rule-table .rule-folder {
+  max-width: 260px;
+  word-break: break-all;
+  color: #606266;
+}
+.resume-folder-row {
+  display: flex;
+  gap: 6px;
+}
+.resume-preview {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  background: #f5f7fa;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.resume-preview code {
+  flex: 1;
+  word-break: break-all;
+  color: #1a73e8;
+}
+.resume-scan-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+.resume-empty {
+  padding: 40px 10px;
+  text-align: center;
+  color: #909399;
+  font-size: 13px;
+}
+.resume-duplicate {
+  background: #fdf6ec;
+  border: 1px solid #faecd8;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 8px 0 12px;
+}
+.resume-duplicate b {
+  color: #e6a23c;
+}

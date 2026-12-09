@@ -1,0 +1,87 @@
+/* ==========================================================================
+   AI 招聘平台 V7.3 —— BOSS 工作台（boss_v732.css）
+   浅色主题 / 蓝灰配色，与 style.css 保持一致；兼容 Win7 旧版 Edge / IE11。
+   仅补充工作台专用类；通用 panel / btn / table / tag / stat-card 复用 style.css。
+   约束：不用 CSS 变量、不用 grid、不用现代选择器，只依赖 flex 与常规属性。
+   ========================================================================== */
+
+#page-boss732 { max-width: 1500px; }
+
+/* 顶部醒目横幅 */
+.v732-banner {
+  background: #fdeaea; border: 1px solid #f5c2c2; border-left: 4px solid #dc2626;
+  color: #a22626; border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;
+  font-size: 13px; line-height: 1.7; font-weight: 600;
+}
+.v732-banner.ok { background: #e7f6ec; border-color: #bfe3cc; border-left-color: #16a34a; color: #16794a; }
+
+/* 内部 6 个 Tab */
+.v732-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e7ed; margin-bottom: 16px; }
+.v732-tab {
+  border: 1px solid #dcdfe6; border-bottom: none; background: #fafbfc; color: #606266;
+  padding: 9px 18px; cursor: pointer; font-size: 14px; border-radius: 6px 6px 0 0;
+}
+.v732-tab:hover { background: #f0f5ff; color: #1a73e8; }
+.v732-tab.active { background: #fff; color: #1a73e8; font-weight: 600; box-shadow: inset 0 3px 0 #1a73e8; }
+
+.v732-pane { display: none; }
+.v732-pane.active { display: block; }
+
+/* 加载中 / 空态 / 错误 */
+.v732-state { padding: 8px 2px; font-size: 13px; }
+.v732-state.loading { color: #1a73e8; }
+.v732-state.empty { color: #909399; }
+.v732-state.err { color: #dc2626; }
+.v732-state.ok { display: none; }
+
+/* 一次写操作的结果反馈（含干跑） */
+.v732-result { margin: 10px 0 0; font-size: 13px; line-height: 1.8; }
+.v732-result:empty { display: none; }
+.v732-dry { background: #fdf1e0; color: #a5620a; border: 1px solid #f2d3a8; border-radius: 4px; padding: 3px 10px; font-weight: 600; }
+.v732-ok { color: #16a34a; font-weight: 600; }
+.v732-err { color: #dc2626; font-weight: 600; }
+
+/* 警示 / 说明 */
+.v732-warn {
+  background: #fdeaea; border-left: 3px solid #dc2626; color: #a22626;
+  border-radius: 0 6px 6px 0; padding: 9px 12px; font-size: 13px; line-height: 1.7; margin: 10px 0;
+}
+.v732-note { color: #909399; font-size: 12px; line-height: 1.7; }
+.v732-hint { color: #606266; font-size: 12px; line-height: 1.8; }
+
+/* 表单（flex，避免 grid 兼容问题） */
+.v732-form { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.v732-field { display: flex; flex-direction: column; gap: 4px; min-width: 190px; flex: 1 1 190px; }
+.v732-field > label { font-size: 12px; color: #606266; font-weight: 600; }
+.v732-input, .v732-textarea {
+  border: 1px solid #dcdfe6; border-radius: 6px; padding: 7px 9px; font-size: 13px;
+  font-family: inherit; color: #303133; background: #fff; width: 100%; box-sizing: border-box;
+}
+.v732-input:focus, .v732-textarea:focus { outline: none; border-color: #1a73e8; }
+.v732-input:disabled { background: #f5f7fa; color: #909399; }
+.v732-textarea { resize: vertical; line-height: 1.6; }
+.v732-mini { border: 1px solid #dcdfe6; border-radius: 4px; padding: 3px 6px; font-size: 12px; width: 76px; }
+.v732-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #606266; }
+.v732-field .v732-note { font-weight: 400; }
+
+/* 状态键值卡 */
+.v732-kv { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 13px; }
+.v732-kv .kv-item { min-width: 170px; }
+.v732-kv .k { color: #909399; margin-right: 6px; }
+.v732-kv .v { color: #303133; font-weight: 600; }
+.v732-pill { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; }
+.v732-pill.on { background: #e7f6ec; color: #16a34a; }
+.v732-pill.off { background: #f0f1f3; color: #909399; }
+.v732-pill.danger { background: #fdeaea; color: #dc2626; }
+
+/* 统计卡与分组 */
+.v732-stat-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.v732-groups { margin-top: 12px; font-size: 13px; color: #606266; line-height: 1.9; }
+.v732-groups .grp { display: inline-block; margin-right: 18px; }
+.v732-groups b { color: #1a73e8; }
+
+.v732-split { height: 1px; background: #ebeef5; margin: 14px 0; }
+.v732-mono { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+.v732-sub { color: #909399; font-size: 11px; }
+.v732-actions { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.v732-nowrap { white-space: nowrap; }

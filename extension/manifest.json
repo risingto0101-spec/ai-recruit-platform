@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "AI招聘助手 V7.4 - BOSS 推荐牛人 / 简历归档",
+  "version": "0.8.0",
+  "description": "推荐牛人卡片扫描、在线简历受控采集、一键定位、话术复制/预填；监听简历下载并回传本机平台归档。不自动打招呼、不发送消息。",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AI招聘助手 V7.4",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "permissions": ["activeTab", "scripting", "storage", "alarms", "tabs", "webNavigation", "downloads", "notifications"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "http://127.0.0.1:8000/*",
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8128/*",
+    "https://www.zhipin.com/*",
+    "https://*.zhipin.com/*",
+    "https://*.liepin.com/*",
+    "https://*.zhaopin.com/*",
+    "https://*.51job.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.zhipin.com/web/chat/*",
+        "https://*.zhipin.com/web/chat/*",
+        "https://www.zhipin.com/web/frame/*",
+        "https://*.zhipin.com/web/frame/*",
+        "http://127.0.0.1:8000/static/mock/*",
+        "http://127.0.0.1:8128/static/mock/*"
+      ],
+      "js": ["content/boss.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "js": ["content/bridge.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

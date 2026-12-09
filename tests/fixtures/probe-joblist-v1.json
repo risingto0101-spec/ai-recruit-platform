@@ -1,0 +1,73 @@
+{
+  "url": "https://www.zhipin.com/web/chat/job/list",
+  "pathname": "/web/chat/job/list",
+  "title": "BOSS直聘",
+  "timestamp": "2026-11-08T05:47:30.526Z",
+  "candidates": [
+    {
+      "tag": "span",
+      "id": "",
+      "className": "badge-count badge-count-alone badge-count-common-more",
+      "text": "...",
+      "childCount": 1
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "className": "badge-count badge-count-alone badge-count-common-mid",
+      "text": "新牛人",
+      "childCount": 1
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "className": "badge-count badge-count-common-mid",
+      "text": "14",
+      "childCount": 1
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "className": "badge-count badge-count-common-less",
+      "text": "1",
+      "childCount": 1
+    },
+    {
+      "tag": "span",
+      "id": "",
+      "className": "badge-count badge-count-alone badge-count-common-more",
+      "text": "...",
+      "childCount": 1
+    }
+  ],
+  "guard": {
+    "test_mode": 1,
+    "allow_resume_read": 0,
+    "stopped": false,
+    "reason": ""
+  },
+  "page": "joblist",
+  "extension_version": "0.9.1",
+  "risk_diagnostics": {
+    "stopped": false,
+    "reason": "",
+    "test_mode": 1,
+    "allow_resume_read": 0,
+    "url": "https://www.zhipin.com/web/chat/job/list",
+    "verdict": {
+      "stop": false,
+      "reason": "",
+      "hits": [],
+      "warnings": [
+        {
+          "text": "职位管理 推荐牛人 搜索 沟通 ... 意向沟通 新牛人 互动 牛人管理 道具 工具箱 更多 14 招聘规范 我的客服 面试 招聘数据 1 账号权益 李先生 职位管理 AI招聘助手 V6.0 · BOSS 推荐牛人 页面：chat · 识别 0 人（含 iframe） 扫描本页 × AI BOSS直聘 AI招聘助手 本",
+          "matched": "验证码",
+          "visible": true,
+          "dialog": false,
+          "selector": "body"
+        }
+      ]
+    },
+    "note": "patch1：风险文案仅在可见弹窗内触发急停；页面静态文字与隐藏模板只记诊断"
+  }
+}

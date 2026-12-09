@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BOSS 直聘候选人列表 · 本地演示页</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f2f4f7; color: #303133; font-size: 13px; }
+  .top { background: #fff; border-bottom: 1px solid #e4e7ed; padding: 12px 20px; display: flex; align-items: center; gap: 16px; }
+  .top b { color: #00a6a7; font-size: 16px; }
+  .top .back { margin-left: auto; color: #1a73e8; text-decoration: none; font-size: 13px; }
+  .notice { background: #fffbe8; border-bottom: 1px solid #f0e6b8; color: #8a6d3b; padding: 8px 20px; font-size: 12px; }
+  .wrap { display: flex; gap: 16px; padding: 16px 20px; max-width: 1500px; margin: 0 auto; }
+  .list { flex: 1 1 640px; }
+  .list-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+  .candidate-card { background: #fff; border: 1px solid #ebeef5; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
+  .candidate-card:hover { border-color: #00a6a7; }
+  .candidate-card.selected { border-color: #00a6a7; box-shadow: 0 2px 10px rgba(0,166,167,.18); }
+  .row1 { display: flex; align-items: baseline; gap: 10px; }
+  .c-name { font-size: 15px; font-weight: 700; }
+  .c-age, .c-edu, .c-years, .c-city { color: #606266; }
+  .c-salary { color: #ff6a00; font-weight: 600; margin-left: auto; }
+  .row2 { margin-top: 6px; color: #606266; }
+  .row3 { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .c-tags span, .tag { background: #f0f7f7; color: #008f90; border-radius: 10px; padding: 2px 8px; font-size: 12px; }
+  .c-active { color: #16a34a; margin-left: 8px; }
+  .c-resume-pass { color: #16a34a; margin-left: 8px; }
+  .detail { flex: 0 0 480px; background: #fff; border: 1px solid #ebeef5; border-radius: 8px; padding: 16px; min-height: 420px; }
+  .detail h3 { margin: 0 0 8px; font-size: 15px; }
+  .resume-detail { white-space: pre-wrap; line-height: 1.9; color: #303133; font-size: 13px; }
+  .empty { color: #909399; padding: 40px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="top">
+  <b>BOSS 直聘</b>
+  <span>候选人推荐 · 本地演示页</span>
+  <a class="back" href="/">返回 AI 招聘系统</a>
+</div>
+<div class="notice">这是本地模拟页面，仅用于测试 V5.3 插件「只读采集」；不连接真实 BOSS，不会发送任何消息。</div>
+
+<div class="wrap">
+  <div class="list">
+    <div class="list-title">推荐候选人（6）</div>
+
+    <div class="candidate-card" data-id="mock_1001" data-resume="张伟，32岁，男，本科，苏州大学，8年工作经验。
+求职意向：软件工程师 / 工程师（软件组）
+期望薪资：18-25K
+现居：苏州
+技能：软件编程、C++、SQL、自动化测试、项目管理
+工作经历：
+2018.06-2025.05  苏州某自动化公司  软件工程师  负责设备上位机软件、数据采集和产线联调。
+2015.07-2018.05  苏州某电子厂  软件助理工程师  负责测试脚本和现场支持。
+自我评价：能适应出差，沟通顺畅，稳定性好。
+手机：13800001001  邮箱：zhangwei@example.com">
+      <div class="row1"><span class="c-name">张伟</span><span class="c-age">32岁</span><span class="c-edu">本科</span><span class="c-years">8年经验</span><span class="c-salary">18-25K</span></div>
+      <div class="row2"><span class="c-city">苏州</span> · 软件工程师 · 苏州大学</div>
+      <div class="row3"><span class="c-tags"><span class="tag">软件编程</span><span class="tag">C++</span><span class="tag">SQL</span><span class="tag">自动化测试</span></span><span class="c-active">本周活跃</span><span class="c-resume-pass">简历通过</span></div>
+    </div>
+
+    <div class="candidate-card" data-id="mock_1002" data-resume="李娜，28岁，女，大专，苏州职业大学，5年工作经验。
+求职意向：软件测试 / 工程师
+期望薪资：12-18K
+现居：苏州
+技能：软件测试、功能测试、SQL、Bug跟踪
+工作经历：
+2020.03-2025.05  苏州某软件公司  测试工程师  负责Web系统功能测试和回归测试。
+自我评价：细致、稳定，能接受加班。
+手机：13800001002">
+      <div class="row1"><span class="c-name">李娜</span><span class="c-age">28岁</span><span class="c-edu">大专</span><span class="c-years">5年经验</span><span class="c-salary">12-18K</span></div>
+      <div class="row2"><span class="c-city">苏州</span> · 软件测试 · 苏州职业大学</div>
+      <div class="row3"><span class="c-tags"><span class="tag">软件测试</span><span class="tag">功能测试</span><span class="tag">SQL</span></span><span class="c-active">今日活跃</span></div>
+    </div>
+
+    <div class="candidate-card" data-id="mock_1003" data-resume="王强，45岁，男，中专，苏州技师学院，15年工作经验。
+求职意向：设备维护 / 普工
+期望薪资：10-15K
+现居：苏州
+技能：设备维护、电工、产线操作
+工作经历：
+2010.01-2025.05  苏州某制造厂  设备维护  负责产线设备点检和维修。
+自我评价：能吃苦，能倒班。
+手机：13800001003">
+      <div class="row1"><span class="c-name">王强</span><span class="c-age">45岁</span><span class="c-edu">中专</span><span class="c-years">15年经验</span><span class="c-salary">10-15K</span></div>
+      <div class="row2"><span class="c-city">苏州</span> · 设备维护 · 苏州技师学院</div>
+      <div class="row3"><span class="c-tags"><span class="tag">设备维护</span><span class="tag">电工</span></span><span class="c-active">本周活跃</span></div>
+    </div>
+
+    <div class="candidate-card" data-id="mock_1004" data-resume="陈晨，24岁，女，硕士，东南大学，1年工作经验。
+求职意向：软件工程师 / 算法
+期望薪资：15-20K
+现居：苏州
+技能：Python、机器学习、SQL、数据分析
+工作经历：
+2024.07-2025.05  苏州某科技公司  算法助理  负责数据清洗和模型评测。
+自我评价：学习能力强，希望长期发展。
+手机：13800001004  邮箱：chenchen@example.com">
+      <div class="row1"><span class="c-name">陈晨</span><span class="c-age">24岁</span><span class="c-edu">硕士</span><span class="c-years">1年经验</span><span class="c-salary">15-20K</span></div>
+      <div class="row2"><span class="c-city">苏州</span> · 软件工程师 · 东南大学</div>
+      <div class="row3"><span class="c-tags"><span class="tag">Python</span><span class="tag">机器学习</span><span class="tag">SQL</span></span><span class="c-active">在线</span><span class="c-resume-pass">简历通过</span></div>
+    </div>
+
+    <div class="candidate-card" data-id="mock_1005" data-resume="刘洋，35岁，男，本科，南京理工大学，12年工作经验。
+求职意向：软件经理 / 高级软件工程师
+期望薪资：20-30K
+现居：苏州
+技能：软件架构、C++、团队管理、项目管理
+工作经历：
+2013.07-2025.05  苏州某工业软件公司  软件经理  负责团队管理和产品架构。
+自我评价：有团队管理经验，稳定性好。
+手机：13800001005">
+      <div class="row1"><span class="c-name">刘洋</span><span class="c-age">35岁</span><span class="c-edu">本科</span><span class="c-years">12年经验</span><span class="c-salary">20-30K</span></div>
+      <div class="row2"><span class="c-city">苏州</span> · 软件经理 · 南京理工大学</div>
+      <div class="row3"><span class="c-tags"><span class="tag">软件架构</span><span class="tag">C++</span><span class="tag">团队管理</span></span><span class="c-active">3天前活跃</span></div>
+    </div>
+
+    <div class="candidate-card" data-id="mock_1006" data-resume="吴静，26岁，女，高中，苏州中学，4年工作经验。
+求职意向：文员 / 行政
+期望薪资：8-10K
+现居：苏州
+技能：办公软件、文档整理、接待
+工作经历：
+2021.03-2025.05  苏州某贸易公司  行政文员  负责文档、考勤和接待。
+自我评价：细心，稳定。
+手机：13800001006">
+      <div class="row1"><span class="c-name">吴静</span><span class="c-age">26岁</span><span class="c-edu">高中</span><span class="c-years">4年经验</span><span class="c-salary">8-10K</span></div>
+      <div class="row2"><span class="c-city">苏州</span> · 行政文员 · 苏州中学</div>
+      <div class="row3"><span class="c-tags"><span class="tag">办公软件</span><span class="tag">文档整理</span></span><span class="c-active">今日活跃</span></div>
+    </div>
+  </div>
+
+  <div class="detail">
+    <h3>在线简历</h3>
+    <div id="resumeEmpty" class="empty">点击左侧候选人查看在线简历</div>
+    <div id="resumeDetail" class="resume-detail" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var cards = document.querySelectorAll(".candidate-card");
+    var detail = document.getElementById("resumeDetail");
+    var empty = document.getElementById("resumeEmpty");
+    Array.prototype.forEach.call(cards, function (card) {
+      card.addEventListener("click", function () {
+        Array.prototype.forEach.call(cards, function (c) { c.classList.remove("selected"); });
+        card.classList.add("selected");
+        detail.textContent = card.getAttribute("data-resume") || "";
+        detail.style.display = "block";
+        empty.style.display = "none";
+      });
+    });
+  })();
+</script>
+</body>
+</html>
